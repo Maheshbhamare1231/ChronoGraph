@@ -1,0 +1,58 @@
+
+[
+  {
+    "event_id": "GITHUB-001",
+    "timestamp": "2023-05-03T09:45:00Z",
+    "source": "github",
+    "commit_id": "a1b2c3d",
+    "author": "Priya Shah",
+    "repository": "nexacloud-backend",
+    "project": "AWS-to-GCP Migration",
+    "commit_message": "Add initial GCP infrastructure configuration",
+    "related_ticket_ids": ["NCLOUD-101"]
+  },
+  {
+    "event_id": "GITHUB-002",
+    "timestamp": "2023-05-05T13:20:00Z",
+    "source": "github",
+    "commit_id": "e4f5g6h",
+    "author": "Arjun Mehta",
+    "repository": "nexacloud-backend",
+    "project": "AWS-to-GCP Migration",
+    "commit_message": "Replace AWS S3 storage integration with GCP Cloud Storage",
+    "related_ticket_ids": ["NCLOUD-102"]
+  },
+  {
+    "event_id": "GITHUB-003",
+    "timestamp": "2023-05-07T10:10:00Z",
+    "source": "github",
+    "commit_id": "i7j8k9l",
+    "author": "Priya Shah",
+    "repository": "nexacloud-backend",
+    "project": "AWS-to-GCP Migration",
+    "commit_message": "Update service account permissions for GCP storage access",
+    "related_ticket_ids": ["NCLOUD-103"]
+  },
+  {
+    "event_id": "GITHUB-004",
+    "timestamp": "2023-05-09T15:30:00Z",
+    "source": "github",
+    "commit_id": "m1n2o3p",
+    "author": "Arjun Mehta",
+    "repository": "nexacloud-backend",
+    "project": "AWS-to-GCP Migration",
+    "commit_message": "Add backend retry handling for cloud storage operations",
+    "related_ticket_ids": ["NCLOUD-105"]
+  },
+  {
+    "event_id": "GITHUB-005",
+    "timestamp": "2023-05-11T11:00:00Z",
+    "source": "github",
+    "commit_id": "q4r5s6t",
+    "author": "Rohan Desai",
+    "repository": "nexacloud-backend",
+    "project": "AWS-to-GCP Migration",
+    "commit_message": "Add automated tests for GCP storage upload and download",
+    "related_ticket_ids": ["NCLOUD-104"]
+  }
+]

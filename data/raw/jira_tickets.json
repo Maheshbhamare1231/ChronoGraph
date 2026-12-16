@@ -1,0 +1,75 @@
+
+[
+  {
+    "event_id": "JIRA-001",
+    "timestamp": "2023-05-01T08:30:00Z",
+    "source": "jira",
+    "ticket_id": "NCLOUD-100",
+    "title": "Plan AWS to GCP migration",
+    "description": "Define the migration plan, assign responsibilities, and identify the services that need to move from AWS to GCP.",
+    "status": "In Progress",
+    "priority": "High",
+    "assignee": "Maya Patel",
+    "project": "AWS-to-GCP Migration"
+  },
+  {
+    "event_id": "JIRA-002",
+    "timestamp": "2023-05-02T09:00:00Z",
+    "source": "jira",
+    "ticket_id": "NCLOUD-101",
+    "title": "Prepare GCP infrastructure",
+    "description": "Configure the GCP network, storage resources, and infrastructure required for the backend migration.",
+    "status": "Done",
+    "priority": "High",
+    "assignee": "Priya Shah",
+    "project": "AWS-to-GCP Migration"
+  },
+  {
+    "event_id": "JIRA-003",
+    "timestamp": "2023-05-04T09:30:00Z",
+    "source": "jira",
+    "ticket_id": "NCLOUD-102",
+    "title": "Migrate backend storage integration",
+    "description": "Replace the existing AWS S3 integration with Google Cloud Storage in the backend application.",
+    "status": "Done",
+    "priority": "High",
+    "assignee": "Arjun Mehta",
+    "project": "AWS-to-GCP Migration"
+  },
+  {
+    "event_id": "JIRA-004",
+    "timestamp": "2023-05-06T10:00:00Z",
+    "source": "jira",
+    "ticket_id": "NCLOUD-103",
+    "title": "Fix GCP service account permissions",
+    "description": "Resolve the permission issue preventing the backend application from accessing the GCP storage bucket.",
+    "status": "Done",
+    "priority": "Critical",
+    "assignee": "Priya Shah",
+    "project": "AWS-to-GCP Migration"
+  },
+  {
+    "event_id": "JIRA-005",
+    "timestamp": "2023-05-08T09:15:00Z",
+    "source": "jira",
+    "ticket_id": "NCLOUD-104",
+    "title": "Test GCP storage integration",
+    "description": "Verify storage upload and download functionality in the staging environment.",
+    "status": "In Progress",
+    "priority": "High",
+    "assignee": "Rohan Desai",
+    "project": "AWS-to-GCP Migration"
+  },
+  {
+    "event_id": "JIRA-006",
+    "timestamp": "2023-05-10T10:30:00Z",
+    "source": "jira",
+    "ticket_id": "NCLOUD-105",
+    "title": "Fix cloud storage retry handling",
+    "description": "Investigate and fix the retry-related issue discovered during staging tests.",
+    "status": "Done",
+    "priority": "Medium",
+    "assignee": "Arjun Mehta",
+    "project": "AWS-to-GCP Migration"
+  }
+]
