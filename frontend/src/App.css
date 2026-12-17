@@ -1,19 +1,56 @@
 
+/* =================================
+   GLOBAL STYLES
+================================= */
+
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-.app {
-  display: flex;
-  min-height: 100vh;
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
   background: #0b1020;
   color: #e5e7eb;
   font-family: Arial, sans-serif;
 }
 
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* =================================
+   MAIN APP LAYOUT
+================================= */
+
+.app {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background: #0b1020;
+  color: #e5e7eb;
+}
+
+/* =================================
+   SIDEBAR
+================================= */
+
 .sidebar {
   width: 250px;
-  background: #111827;
+  min-width: 250px;
+  background: linear-gradient(180deg, #111827, #0f172a);
   border-right: 1px solid #273244;
   padding: 25px 18px;
   flex-shrink: 0;
@@ -22,6 +59,7 @@
 .sidebar h2 {
   color: #8b9cff;
   margin-bottom: 35px;
+  font-size: 22px;
 }
 
 .new-chat {
@@ -31,14 +69,21 @@
   color: white;
   border: none;
   border-radius: 8px;
-  cursor: pointer;
   font-size: 15px;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.new-chat:hover {
+  background: #4338ca;
+  transform: translateY(-1px);
 }
 
 .side-heading {
   color: #8491a5;
   font-size: 11px;
   margin-top: 35px;
+  margin-bottom: 12px;
+  letter-spacing: 1px;
 }
 
 .chat-item {
@@ -46,51 +91,114 @@
   border-radius: 7px;
   color: #cbd5e1;
   cursor: pointer;
+  transition: background 0.2s;
+  overflow-wrap: anywhere;
 }
 
 .chat-item:hover {
   background: #263247;
 }
 
+.active-chat {
+  background: #263247;
+  border-left: 3px solid #818cf8;
+  color: white;
+}
+
+/* =================================
+   MOBILE MENU
+================================= */
+
+.menu-toggle {
+  display: none;
+  background: #4f46e5;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 22px;
+  z-index: 1100;
+}
+
+/* =================================
+   MAIN CONTENT
+================================= */
+
 .main {
   flex: 1;
   min-width: 0;
   padding: 0 30px 25px;
+  background:
+    radial-gradient(
+      ellipse at top right,
+      rgba(79, 70, 229, 0.08),
+      transparent 45%
+    );
 }
 
 .topbar {
-  height: 75px;
+  min-height: 75px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   border-bottom: 1px solid #273244;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(11, 16, 32, 0.92);
+  backdrop-filter: blur(12px);
+}
+
+.topbar h3 {
+  font-size: 18px;
 }
 
 .topbar span {
   color: #4ade80;
   font-size: 13px;
+  white-space: nowrap;
 }
 
-.chat-area {
-  max-width: 850px;
-  margin: auto;
-  padding: 30px 0;
-  min-height: 390px;
-}
+/* =================================
+   WELCOME SECTION
+================================= */
 
 .welcome {
   text-align: center;
-  margin: 25px 0 40px;
+  margin: 35px 0 40px;
 }
 
 .welcome h1 {
   font-size: 28px;
-  color: #a5b4fc;
+  line-height: 1.3;
+  background: linear-gradient(90deg, #a5b4fc, #c4b5fd, #818cf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .welcome p {
   color: #94a3b8;
+  margin-top: 10px;
+  line-height: 1.6;
 }
+
+/* =================================
+   CHAT AREA
+================================= */
+
+.chat-area {
+  width: 100%;
+  max-width: 850px;
+  margin: auto;
+  padding: 20px 0;
+  min-height: 250px;
+}
+
+/* =================================
+   CHAT MESSAGES
+================================= */
 
 .message {
   max-width: 75%;
@@ -98,22 +206,85 @@
   border-radius: 12px;
   margin: 15px 0;
   line-height: 1.5;
+  overflow-wrap: anywhere;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.16);
 }
 
 .message p {
+  margin-top: 8px;
   margin-bottom: 0;
 }
 
 .assistant {
   background: #1e293b;
+  border: 1px solid #334155;
 }
 
 .user {
   background: #3730a3;
   margin-left: auto;
+  color: white;
 }
 
+.spinner {
+  width: 25px;
+  height: 25px;
+  border: 3px solid #475569;
+  border-top-color: #818cf8;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-top: 15px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =================================
+   MESSAGE SOURCES
+================================= */
+
+.sources {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #475569;
+}
+
+.sources > strong {
+  display: block;
+  margin-bottom: 10px;
+  color: #a5b4fc;
+}
+
+.source-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 10px;
+  margin-top: 7px;
+  background: #0f172a;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.source-item span:first-child {
+  color: #818cf8;
+  font-weight: bold;
+}
+
+.source-item small {
+  color: #94a3b8;
+}
+
+/* =================================
+   INPUT AREA
+================================= */
+
 .input-area {
+  width: 100%;
   max-width: 850px;
   margin: 0 auto 25px;
   display: flex;
@@ -129,6 +300,16 @@
   border: 1px solid #475569;
   border-radius: 10px;
   outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-area input:focus {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.12);
+}
+
+.input-area input::placeholder {
+  color: #94a3b8;
 }
 
 .input-area button {
@@ -137,14 +318,45 @@
   color: white;
   border: none;
   border-radius: 10px;
-  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, transform 0.2s;
 }
 
-.visuals {
+.input-area button:hover {
+  background: #4f46e5;
+  transform: translateY(-1px);
+}
+
+.input-area button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =================================
+   ERROR MESSAGE
+================================= */
+
+.error {
   max-width: 850px;
-  margin: auto;
+  margin: 15px auto;
+  padding: 14px;
+  background: #451a1a;
+  border: 1px solid #991b1b;
+  border-radius: 8px;
+  color: #fca5a5;
+  line-height: 1.5;
+}
+
+/* =================================
+   VISUALIZATION CARDS
+================================= */
+
+.visuals {
+  width: 100%;
+  max-width: 850px;
+  margin: 20px auto;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -154,54 +366,32 @@
   border-radius: 12px;
   padding: 20px;
   min-height: 120px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.16);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.visual-card:hover {
+  border-color: #6366f1;
+  transform: translateY(-2px);
 }
 
 .visual-card h3 {
   color: #a5b4fc;
+  margin-bottom: 12px;
+  font-size: 16px;
 }
 
 .visual-card p {
   color: #94a3b8;
   font-size: 14px;
+  margin-top: 8px;
+  line-height: 1.5;
 }
 
-@media (max-width: 700px) {
-  .sidebar {
-    width: 150px;
-    padding: 15px 10px;
-  }
-
-  .main {
-    padding: 0 12px 20px;
-  }
-
-  .visuals {
-    grid-template-columns: 1fr;
-  }
-
-  .welcome h1 {
-    font-size: 21px;
-  }
-
-  .message {
-    max-width: 95%;
-  }
-}
-<p>{message.text}</p>
-
-{message.sources && (
-  <div className="sources">
-    <strong>Sources</strong>
-
-    {message.sources.map((source, index) => (
-      <div className="source-item" key={index}>
-        <span>{source.platform}</span>
-        <span>{source.title}</span>
-        <small>{source.date}</small>
-      </div>
-    ))}
-  </div>
-)}
+/* =================================
+   TIMELINE
+================================= */
 
 .timeline {
   margin-top: 20px;
@@ -250,18 +440,23 @@
   font-size: 13px;
 }
 
+/* =================================
+   KNOWLEDGE GRAPH
+================================= */
+
 .graph-card {
   overflow: hidden;
 }
 
 .graph {
-  min-height: 250px;
-  padding: 25px 5px;
+  min-height: 300px;
+  padding: 30px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 35px;
+  overflow: hidden;
 }
 
 .graph-node {
@@ -272,59 +467,92 @@
   text-align: center;
   border: 1px solid #64748b;
   position: relative;
-  z-index: 1;
+  z-index: 2;
+  text-decoration: none;
+  color: #e5e7eb;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
+
+/* Main ChronoGraph node */
 
 .central {
   background: #4338ca;
   border-color: #818cf8;
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
 }
+
+.graph > .central::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 36px;
+  background: #818cf8;
+  top: 100%;
+  left: 50%;
+}
+
+/* Repository and commit branches */
 
 .graph-branches {
   width: 100%;
   display: flex;
   justify-content: space-evenly;
-  gap: 8px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 20px 12px;
   position: relative;
 }
 
-.graph-branches::before {
-  content: "";
-  position: absolute;
-  width: 70%;
-  height: 1px;
-  background: #818cf8;
-  top: -18px;
-}
+/* Vertical connection from repository to commits */
 
-.graph-branches > div::before {
+.graph-branches > .github::after {
   content: "";
   position: absolute;
-  width: 1px;
-  height: 18px;
+  width: 2px;
+  height: 36px;
   background: #818cf8;
-  top: -18px;
+  top: 100%;
   left: 50%;
 }
 
+/* Horizontal line above individual commits */
+
+.graph-branches:has(a.graph-node)::before {
+  content: "";
+  position: absolute;
+  width: 85%;
+  height: 2px;
+  background: #818cf8;
+  top: -18px;
+}
+
+/* Vertical connection to each commit */
+
+.graph-branches > .graph-node::before {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 18px;
+  background: #818cf8;
+  bottom: 100%;
+  left: 50%;
+}
+
+/* GitHub repository node */
+
 .github {
   background: #164e63;
+  border-color: #0891b2;
 }
 
-.slack {
-  background: #14532d;
-}
+/* Hover effect on commit nodes */
 
-.jira {
-  background: #713f12;
-}
-
-.person {
-  background: #581c87;
-}
-
-.project {
-  background: #7c2d12;
+.graph-branches > .graph-node:hover {
+  border-color: #a5b4fc;
+  transform: translateY(-3px);
+  transition: 0.2s ease;
+  box-shadow: 0 0 15px rgba(129, 140, 248, 0.2);
 }
 
 .graph-legend {
@@ -336,70 +564,466 @@
   color: #94a3b8;
 }
 
-.chat-item {
-  cursor: pointer;
-  padding: 12px;
-  border-radius: 7px;
-  transition: background 0.2s;
+/* =================================
+   FOOTER
+================================= */
+
+footer {
+  text-align: center;
+  padding: 25px 10px;
+  margin-top: 25px;
+  border-top: 1px solid #273244;
+  color: #64748b;
+  font-size: 12px;
 }
 
-.chat-item:hover {
-  background: #263247;
+/* =================================
+   CHRONOGRAPH DASHBOARD POLISH
+================================= */
+
+.new-chat,
+.input-area button,
+.menu-toggle {
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.2);
 }
 
-.active-chat {
-  background: #263247;
-  border-left: 3px solid #818cf8;
+.new-chat:hover,
+.input-area button:hover {
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.3);
+}
+
+/* =================================
+   GITHUB COMMIT HISTORY
+================================= */
+
+.github-activity {
+  width: 100%;
+  max-width: 1000px;
+  margin: 25px auto;
+  padding: 22px;
+  background: linear-gradient(145deg, #151e32, #111827);
+  border: 1px solid #2d3b55;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+.github-activity h2,
+.github-activity h3 {
+  color: #c7d2fe;
+  font-size: 19px;
+  margin-bottom: 18px;
+}
+
+.github-activity > p {
+  color: #94a3b8;
+  margin-bottom: 15px;
+}
+
+.github-commit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.github-commit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  background: #0b1427;
+  border: 1px solid #263449;
+  border-radius: 11px;
+  transition: 0.25s ease;
+}
+
+.github-commit-item:hover {
+  background: #1b2942;
+  border-color: #818cf8;
+  transform: translateY(-3px);
+}
+
+.commit-indicator {
+  width: 11px;
+  height: 11px;
+  min-width: 11px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 10px rgba(74, 222, 128, 0.4);
+}
+
+.commit-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.commit-details h4 {
+  color: #e2e8f0;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.commit-details p {
+  color: #94a3b8;
+  font-size: 13px;
+  margin-top: 7px;
+  line-height: 1.5;
+}
+
+.commit-details small {
+  display: block;
+  color: #818cf8;
+  margin-top: 7px;
+}
+
+.commit-details a {
+  display: inline-block;
+  margin-top: 10px;
+  color: #a5b4fc;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.commit-details a:hover {
   color: white;
+  text-decoration: underline;
 }
 
-.new-chat {
-  transition: background 0.2s;
+/* =================================
+   NEW GITHUB DASHBOARD
+================================= */
+
+.github-dashboard {
+  width: 100%;
+  max-width: 1050px;
+  margin: 30px auto;
+  padding: 25px;
+  background: #111827;
+  border: 1px solid #29364b;
+  border-radius: 16px;
 }
 
-.new-chat:hover {
-  background: #4338ca;
+.github-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
 }
-/* Responsive design */
+
+.github-label {
+  color: #818cf8;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.github-header h2 {
+  color: #f1f5f9;
+  margin-top: 10px;
+  font-size: 24px;
+}
+
+.github-header p {
+  color: #94a3b8;
+  margin-top: 8px;
+}
+
+.github-connected {
+  color: #4ade80;
+  background: #14532d33;
+  border: 1px solid #166534;
+  padding: 9px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.github-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.github-stat {
+  background: #1e293b;
+  border: 1px solid #334155;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.github-stat span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.github-stat h2 {
+  color: #a5b4fc;
+  font-size: 23px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.activity-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.activity-heading h3 {
+  color: #e2e8f0;
+  font-size: 17px;
+}
+
+.activity-heading span {
+  color: #818cf8;
+  font-size: 12px;
+}
+
+.github-dashboard .github-commit-list {
+  border-top: 1px solid #334155;
+  padding-top: 18px;
+}
+
+.github-dashboard .github-commit-item {
+  background: #0b1220;
+  border-color: #273449;
+}
+
+/* =================================
+   SCROLLBAR
+================================= */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #475569 #0b1020;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #0b1020;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* =================================
+   TABLET RESPONSIVE
+================================= */
+
 @media (max-width: 768px) {
-  .app {
-    flex-direction: column;
+  .menu-toggle {
+    display: block;
+    position: fixed;
+    top: 12px;
+    left: 12px;
   }
 
   .sidebar {
-    width: 100%;
+    display: none;
+  }
+
+  .sidebar.sidebar-open {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 270px;
     min-width: 0;
-    height: auto;
+    height: 100dvh;
+    overflow-y: auto;
+    z-index: 1050;
+    background: #111827;
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.4);
   }
 
-  .main-content {
+  .main {
     width: 100%;
-    min-width: 0;
+    padding: 0 18px 20px;
   }
 
-  .chat-container {
-    padding: 16px;
+  .topbar {
+    padding-left: 48px;
   }
 
-  .input-area {
-    padding: 12px;
-  }
-
-  .dashboard {
+  .visuals {
     grid-template-columns: 1fr;
   }
-}
 
-@media (max-width: 480px) {
-  .sidebar {
-    padding: 12px;
+  .chat-area {
+    min-height: 300px;
   }
 
-  .chat-container {
-    padding: 10px;
+  .welcome h1 {
+    font-size: 23px;
+  }
+
+  .github-activity {
+    padding: 17px;
+    margin: 20px auto;
+  }
+
+  .github-activity h2,
+  .github-activity h3 {
+    font-size: 17px;
+  }
+
+  .github-commit-item {
+    padding: 12px;
+  }
+}
+
+/* =================================
+   MOBILE RESPONSIVE
+================================= */
+
+@media (max-width: 480px) {
+  .main {
+    padding: 0 12px 15px;
+  }
+
+  .topbar {
+    min-height: 65px;
+    padding-left: 48px;
+  }
+
+  .topbar h3 {
+    font-size: 15px;
+  }
+
+  .topbar span {
+    font-size: 11px;
+  }
+
+  .welcome {
+    margin: 25px 0;
+  }
+
+  .welcome h1 {
+    font-size: 21px;
+  }
+
+  .welcome p {
+    font-size: 13px;
+  }
+
+  .chat-area {
+    padding: 20px 0;
   }
 
   .message {
     max-width: 95%;
+    padding: 12px;
+    font-size: 14px;
+  }
+
+  .input-area {
+    gap: 7px;
+  }
+
+  .input-area input {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .input-area button {
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .visual-card {
+    padding: 15px;
+  }
+
+  .visual-card h3 {
+    font-size: 16px;
+  }
+
+  .source-item {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .github-activity {
+    padding: 13px;
+    border-radius: 12px;
+  }
+
+  .github-commit-item {
+    gap: 10px;
+  }
+
+  .commit-details h4 {
+    font-size: 13px;
+  }
+
+  .commit-details p {
+    font-size: 11px;
+  }
+
+  .github-dashboard {
+    padding: 15px;
+  }
+
+  .github-header h2 {
+    font-size: 20px;
+  }
+
+  .activity-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .github-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .graph {
+    padding: 25px 5px;
+    gap: 35px;
+  }
+
+  .graph-branches {
+    gap: 20px 8px;
+  }
+
+  .graph-node {
+    font-size: 11px;
+    padding: 10px 12px;
+  }
+}
+
+/* =================================
+   SMALL MOBILE DEVICES
+================================= */
+
+@media (max-width: 360px) {
+  .welcome h1 {
+    font-size: 18px;
+  }
+
+  .topbar h3 {
+    font-size: 13px;
+  }
+
+  .input-area button {
+    padding: 0 10px;
+  }
+
+  .visual-card {
+    padding: 12px;
   }
 }

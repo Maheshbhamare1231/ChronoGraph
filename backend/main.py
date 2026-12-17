@@ -1,5 +1,23 @@
 
-from fastapi import FastAPI
+import os
+import requests
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+# =====================================
+# LOAD ENVIRONMENT VARIABLES
+# =====================================
+
+load_dotenv()
+
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
+
+# =====================================
+# CHRONOGRAPH FASTAPI APPLICATION
+# =====================================
 
 app = FastAPI(
     title="ChronoGraph API",
@@ -7,6 +25,24 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# =====================================
+# CORS CONFIGURATION
+# =====================================
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# =====================================
+# HOME ENDPOINT
+# =====================================
 
 @app.get("/")
 def home():
@@ -16,6 +52,9 @@ def home():
         "status": "Running"
     }
 
+# =====================================
+# HEALTH CHECK
+# =====================================
 
 @app.get("/health")
 def health_check():
@@ -23,3 +62,206 @@ def health_check():
         "status": "healthy",
         "project": "ChronoGraph"
     }
+
+# =====================================
+# API STATUS
+# =====================================
+
+@app.get("/api/status")
+def api_status():
+    return {
+        "project": "ChronoGraph",
+        "backend": "Connected",
+        "integrations": {
+            "github": "Configured" if GITHUB_TOKEN else "Public API only",
+            "slack": "Not connected",
+            "jira": "Not connected"
+        }
+    }
+
+# =====================================
+# CHAT REQUEST MODEL
+# =====================================
+
+class ChatRequest(BaseModel):
+    question: str
+
+# =====================================
+# CHAT ENDPOINT
+# =====================================
+
+@app.post("/api/chat")
+def chat(request: ChatRequest):
+    question = request.question.strip()
+
+    if not question:
+        return {
+            "answer": "Please enter a question.",
+            "sources": []
+        }
+
+    return {
+        "answer": (
+            "The team started the ChronoGraph project "
+            "to build an organizational history assistant."
+        ),
+        "sources": [
+            {
+                "platform": "GitHub",
+                "title": "Project Initialization",
+                "date": "Dec 10, 2026"
+            },
+            {
+                "platform": "Slack",
+                "title": "ChronoGraph Discussion",
+                "date": "Dec 12, 2026"
+            },
+            {
+                "platform": "Jira",
+                "title": "Frontend Development Task",
+                "date": "Dec 14, 2026"
+            }
+        ]
+    }
+
+# =====================================
+# GITHUB REPOSITORY ENDPOINT
+# =====================================
+
+@app.get("/api/github/repos")
+def get_github_repositories():
+
+    owner = "Maheshbhamare1231"
+    repository = "ChronoGraph"
+
+    url = f"https://api.github.com/repos/{owner}/{repository}"
+
+    headers = {
+        "Accept": "application/vnd.github+json"
+    }
+
+    if GITHUB_TOKEN:
+        headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
+
+    try:
+        response = requests.get(
+            url,
+            headers=headers,
+            timeout=15
+        )
+
+        if response.status_code == 404:
+            raise HTTPException(
+                status_code=404,
+                detail="Repository not found or not accessible."
+            )
+
+        if response.status_code == 401:
+            raise HTTPException(
+                status_code=401,
+                detail="GitHub authentication failed. Check your token."
+            )
+
+        response.raise_for_status()
+        repo = response.json()
+
+        return {
+            "status": "Connected",
+            "repository": {
+                "name": repo["name"],
+                "full_name": repo["full_name"],
+                "description": repo.get("description"),
+                "url": repo["html_url"],
+                "private": repo["private"],
+                "default_branch": repo["default_branch"]
+            }
+        }
+
+    except requests.exceptions.Timeout:
+        raise HTTPException(
+            status_code=504,
+            detail="GitHub request timed out."
+        )
+
+    except requests.exceptions.RequestException as error:
+        raise HTTPException(
+            status_code=502,
+            detail=f"GitHub connection failed: {str(error)}"
+        )
+
+# =====================================
+# GITHUB COMMIT HISTORY ENDPOINT
+# =====================================
+
+@app.get("/api/github/commits")
+def get_github_commits():
+
+    owner = "Maheshbhamare1231"
+    repository = "ChronoGraph"
+
+    url = (
+        f"https://api.github.com/repos/"
+        f"{owner}/{repository}/commits"
+    )
+
+    headers = {
+        "Accept": "application/vnd.github+json"
+    }
+
+    if GITHUB_TOKEN:
+        headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
+
+    try:
+        response = requests.get(
+            url,
+            headers=headers,
+            params={"per_page": 20},
+            timeout=15
+        )
+
+        if response.status_code == 404:
+            raise HTTPException(
+                status_code=404,
+                detail="Repository or commit history not found."
+            )
+
+        if response.status_code == 401:
+            raise HTTPException(
+                status_code=401,
+                detail="GitHub authentication failed. Check your token."
+            )
+
+        response.raise_for_status()
+
+        commits = response.json()
+
+        return {
+            "status": "success",
+            "total_commits_returned": len(commits),
+            "commits": [
+                {
+                    "sha": commit["sha"],
+                    "message": commit["commit"]["message"],
+                    "author": (
+                        commit["commit"]["author"]["name"]
+                    ),
+                    "date": (
+                        commit["commit"]["author"]["date"]
+                    ),
+                    "url": commit["html_url"]
+                }
+                for commit in commits
+            ]
+        }
+
+    except requests.exceptions.Timeout:
+        raise HTTPException(
+            status_code=504,
+            detail="GitHub request timed out."
+        )
+
+    except requests.exceptions.RequestException as error:
+        raise HTTPException(
+            status_code=502,
+            detail=f"GitHub API error: {str(error)}"
+        )

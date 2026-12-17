@@ -2,206 +2,545 @@
 import { useState, useEffect } from "react";
 import "./App.css";
 
-const initialMessage = {
-  role: "assistant",
-  text: "Hello! I'm ChronoGraph. Ask me anything about your organization's history."
-};
+const API_URL = "http://127.0.0.1:8000";
 
 function App() {
-  const [chats, setChats] = useState(() => {
-  const savedChats = localStorage.getItem("chronograph-chats");
-
-  return savedChats
-    ? JSON.parse(savedChats)
-    : [
-        {
-          id: 1,
-          title: "Organizational History",
-          messages: [initialMessage]
-        },
-        {
-          id: 2,
-          title: "Project Updates",
-          messages: [initialMessage]
-        },
-        {
-          id: 3,
-          title: "Team Decisions",
-          messages: [initialMessage]
-        }
-      ];
-});
-
-  const [activeChat, setActiveChat] = useState(1);
-  useEffect(() => {
-  localStorage.setItem(
-    "chronograph-chats",
-    JSON.stringify(chats)
-  );
-}, [chats]);
+  // Chat states
   const [question, setQuestion] = useState("");
+  const [messages, setMessages] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const currentChat = chats.find(chat => chat.id === activeChat);
+  // Backend status
+  const [backendStatus, setBackendStatus] = useState("Checking...");
 
-  const newChat = () => {
-    const newConversation = {
-      id: Date.now(),
-      title: "New Conversation",
-      messages: [initialMessage]
-    };
+  // GitHub commits
+  const [commits, setCommits] = useState([]);
+  const [commitsLoading, setCommitsLoading] = useState(true);
+  const [commitsError, setCommitsError] = useState("");
 
-    setChats(prev => [newConversation, ...prev]);
-    setActiveChat(newConversation.id);
-    setQuestion("");
-  };
+  // Sidebar
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const openChat = (id) => {
-    setActiveChat(id);
-    setQuestion("");
-  };
+  // Check backend connection
+  useEffect(() => {
+    const checkBackend = async () => {
+      try {
+        const response = await fetch(`${API_URL}/health`);
 
-  const sendMessage = () => {
-    if (!question.trim()) return;
-
-    const userQuestion = question.trim();
-
-    const answer = {
-      role: "assistant",
-      text: "The team started the ChronoGraph project to build an organizational history assistant.",
-      sources: [
-        {
-          platform: "GitHub",
-          title: "Project Initialization",
-          date: "Dec 10, 2026"
-        },
-        {
-          platform: "Slack",
-          title: "ChronoGraph Discussion",
-          date: "Dec 12, 2026"
-        },
-        {
-          platform: "Jira",
-          title: "Frontend Development Task",
-          date: "Dec 14, 2026"
+        if (!response.ok) {
+          throw new Error("Backend unavailable");
         }
-      ]
+
+        setBackendStatus("Connected");
+      } catch {
+        setBackendStatus("Disconnected");
+      }
     };
 
-    setChats(prev =>
-      prev.map(chat =>
-        chat.id === activeChat
-          ? {
-              ...chat,
-              title:
-                chat.messages.length === 1
-                  ? userQuestion.slice(0, 28)
-                  : chat.title,
-              messages: [
-                ...chat.messages,
-                { role: "user", text: userQuestion },
-                answer
-              ]
-            }
-          : chat
-      )
-    );
+    checkBackend();
+  }, []);
+
+  // Fetch GitHub commits
+  useEffect(() => {
+    const fetchCommits = async () => {
+      try {
+        setCommitsLoading(true);
+        setCommitsError("");
+
+        const response = await fetch(
+          `${API_URL}/api/github/commits`
+        );
+
+        if (!response.ok) {
+          throw new Error(`GitHub API Error: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        setCommits(
+          Array.isArray(data.commits) ? data.commits : []
+        );
+      } catch (err) {
+        console.error("GitHub commits error:", err);
+        setCommitsError(
+          "Unable to load GitHub commit history."
+        );
+      } finally {
+        setCommitsLoading(false);
+      }
+    };
+
+    fetchCommits();
+  }, []);
+
+  // Format commit date
+  const formatDate = (date) => {
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return date || "Unknown date";
+    }
+
+    return parsedDate.toLocaleString();
+  };
+
+  // Ask question
+  const askQuestion = async (e) => {
+    e.preventDefault();
+
+    if (!question.trim() || loading) return;
+
+    const currentQuestion = question.trim();
 
     setQuestion("");
+    setError("");
+    setLoading(true);
+
+    setMessages((previous) => [
+      ...previous,
+      {
+        type: "user",
+        text: currentQuestion,
+      },
+    ]);
+
+    try {
+      const response = await fetch(`${API_URL}/api/chat`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          question: currentQuestion,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`API Error: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      setMessages((previous) => [
+        ...previous,
+        {
+          type: "assistant",
+          text: data.answer || "No answer received.",
+          sources: Array.isArray(data.sources)
+            ? data.sources
+            : [],
+        },
+      ]);
+
+      setBackendStatus("Connected");
+    } catch (err) {
+      console.error("Chat error:", err);
+
+      setError(
+        "Unable to connect to the backend. Check your FastAPI server and CORS settings."
+      );
+
+      setBackendStatus("Disconnected");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Start new chat
+  const clearChat = () => {
+    setMessages([]);
+    setQuestion("");
+    setError("");
+    setSidebarOpen(false);
+  };
+
+  // Source icon
+  const getSourceIcon = (platform) => {
+    switch (platform?.toLowerCase()) {
+      case "github":
+        return "⌘";
+      case "slack":
+        return "#";
+      case "jira":
+        return "✓";
+      default:
+        return "◈";
+    }
   };
 
   return (
     <div className="app">
-      <aside className="sidebar">
+
+      {/* MOBILE MENU */}
+      <button
+        className="menu-toggle"
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        aria-label="Toggle sidebar"
+      >
+        ☰
+      </button>
+
+      {/* SIDEBAR */}
+      <aside
+        className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}
+      >
         <h2>◈ ChronoGraph</h2>
 
-        <button className="new-chat" onClick={newChat}>
+        <button className="new-chat" onClick={clearChat}>
           + New Chat
         </button>
 
-        <p className="side-heading">RECENT CHATS</p>
+        <p className="side-heading">WORKSPACE</p>
 
-        {chats.map(chat => (
-          <p
-            key={chat.id}
-            className={`chat-item ${
-              activeChat === chat.id ? "active-chat" : ""
-            }`}
-            onClick={() => openChat(chat.id)}
-          >
-            {chat.title}
-          </p>
-        ))}
+        <div
+          className="chat-item active-chat"
+          onClick={() => setSidebarOpen(false)}
+        >
+          Organizational History
+        </div>
+
+        <p className="side-heading">DATA SOURCES</p>
+
+        <div className="chat-item">⌘ GitHub</div>
+        <div className="chat-item"># Slack</div>
+        <div className="chat-item">✓ Jira</div>
+
+        <p className="side-heading">SYSTEM STATUS</p>
+
+        <div className="chat-item">
+          {backendStatus === "Connected"
+            ? "🟢 Backend Connected"
+            : backendStatus === "Checking..."
+            ? "🟡 Checking Backend"
+            : "🔴 Backend Disconnected"}
+        </div>
       </aside>
 
+      {/* MAIN CONTENT */}
       <main className="main">
+
+        {/* TOP BAR */}
         <header className="topbar">
-          <h3>ChronoGraph Assistant</h3>
-          <span>● Demo Mode</span>
+          <h3>Organizational History Assistant</h3>
+          <span>● {backendStatus}</span>
         </header>
 
-        <section className="chat-area">
-          <div className="welcome">
-            <h1>Explore Your Organization's History</h1>
-            <p>Ask questions across Slack, GitHub and Jira.</p>
+        {/* WELCOME SECTION */}
+        <section className="welcome">
+          <h1>Welcome to ChronoGraph</h1>
+
+          <p>
+            Your organizational history assistant.
+            Explore your organization's knowledge
+            across GitHub, Slack and Jira.
+          </p>
+        </section>
+
+        {/* GITHUB COMMIT HISTORY */}
+        <section className="github-dashboard">
+
+          <div className="github-header">
+            <div>
+              <span className="github-label">
+                DEVELOPMENT ACTIVITY
+              </span>
+
+              <h2>GitHub Commit History</h2>
+
+              <p>
+                Track your project's development journey.
+              </p>
+            </div>
+
+            <span className="github-connected">
+              ● Connected
+            </span>
           </div>
 
-          {currentChat?.messages.map((message, index) => (
+          <div className="github-stats">
+            <div className="github-stat">
+              <span>Total Commits</span>
+              <h2>{commits.length}</h2>
+            </div>
+
+            <div className="github-stat">
+              <span>Repository</span>
+              <h2>ChronoGraph</h2>
+            </div>
+
+            <div className="github-stat">
+              <span>Data Source</span>
+              <h2>GitHub API</h2>
+            </div>
+          </div>
+
+          <div className="activity-heading">
+            <h3>Recent Development Activity</h3>
+            <span>Latest 20 commits</span>
+          </div>
+
+          {commitsLoading && (
+            <p>Loading commits...</p>
+          )}
+
+          {commitsError && (
+            <p>{commitsError}</p>
+          )}
+
+          {!commitsLoading && !commitsError && (
+            <div className="github-commit-list">
+
+              {commits.map((commit) => (
+                <div
+                  className="github-commit-item"
+                  key={commit.sha}
+                >
+                  <div className="commit-indicator">✓</div>
+
+                  <div className="commit-details">
+                    <h4>{commit.message}</h4>
+
+                    <p>Author: {commit.author}</p>
+
+                    <small>
+                      {formatDate(commit.date)}
+                    </small>
+
+                    <p>
+                      Commit ID:{" "}
+                      <code>
+                        {commit.sha.substring(0, 7)}
+                      </code>
+                    </p>
+
+                    <a
+                      href={commit.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View Commit on GitHub ↗
+                    </a>
+                  </div>
+                </div>
+              ))}
+
+            </div>
+          )}
+        </section>
+
+        {/* CHAT AREA */}
+        <section className="chat-area">
+
+          {messages.length === 0 && !loading && (
+            <div className="message assistant">
+              <strong>◈ ChronoGraph AI</strong>
+
+              <p>
+                Hello! Welcome to ChronoGraph.
+                Ask me anything about your organization,
+                projects, discussions and development history.
+              </p>
+            </div>
+          )}
+
+          {/* CHAT MESSAGES */}
+          {messages.map((message, index) => (
             <div
+              className={`message ${
+                message.type === "user"
+                  ? "user"
+                  : "assistant"
+              }`}
               key={index}
-              className={`message ${message.role}`}
             >
               <strong>
-                {message.role === "user" ? "You" : "ChronoGraph"}
+                {message.type === "user"
+                  ? "You"
+                  : "◈ ChronoGraph AI"}
               </strong>
 
               <p>{message.text}</p>
 
-              {message.sources && (
-                <div className="sources">
-                  <strong>Sources</strong>
+              {/* SOURCES */}
+              {message.type === "assistant" &&
+                message.sources?.length > 0 && (
+                  <div className="sources">
+                    <strong>Information Sources</strong>
 
-                  {message.sources.map((source, i) => (
-                    <div className="source-item" key={i}>
-                      <span>{source.platform}</span>
-                      <span>{source.title}</span>
-                      <small>{source.date}</small>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    {message.sources.map((source, index) => (
+                      <div
+                        className="source-item"
+                        key={index}
+                      >
+                        <span>
+                          {getSourceIcon(source.platform)}{" "}
+                          {source.platform}
+                        </span>
+
+                        <small>
+                          {source.title} · {source.date}
+                        </small>
+                      </div>
+                    ))}
+                  </div>
+                )}
             </div>
           ))}
+
+          {/* LOADING */}
+          {loading && (
+            <div className="message assistant">
+              <strong>◈ ChronoGraph AI</strong>
+              <p>Searching organizational history...</p>
+              <div className="spinner"></div>
+            </div>
+          )}
+
+          {/* ERROR */}
+          {error && (
+            <div className="error">
+              {error}
+            </div>
+          )}
+
         </section>
 
-        <div className="input-area">
+        {/* INPUT AREA */}
+        <form className="input-area" onSubmit={askQuestion}>
           <input
+            type="text"
             value={question}
-            onChange={e => setQuestion(e.target.value)}
-            onKeyDown={e =>
-              e.key === "Enter" && sendMessage()
-            }
-            placeholder="Ask about your organization's history..."
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Ask anything about your organization..."
+            disabled={loading}
           />
 
-          <button onClick={sendMessage}>Send ↑</button>
-        </div>
+          <button
+            type="submit"
+            disabled={loading || !question.trim()}
+          >
+            {loading ? "..." : "Ask →"}
+          </button>
+        </form>
 
+        {/* VISUALIZATION SECTION */}
         <section className="visuals">
+
+          {/* TIMELINE */}
           <div className="visual-card">
-            <h3>◷ Organizational Timeline</h3>
-            <p>Important events in project history</p>
-            <p>December 10, 2026 — Project Initiated</p>
-            <p>December 12, 2026 — Architecture Discussion</p>
-            <p>December 14, 2026 — Frontend Development</p>
+            <h3>Organizational Timeline</h3>
+
+            <p>
+              Actual project development history from GitHub.
+            </p>
+
+            {commitsLoading ? (
+              <p>Loading project timeline...</p>
+            ) : commitsError ? (
+              <p>{commitsError}</p>
+            ) : commits.length > 0 ? (
+              <div className="timeline">
+
+                {commits.map((commit) => (
+                  <div
+                    className="timeline-item"
+                    key={commit.sha}
+                  >
+                    <div className="timeline-dot"></div>
+
+                    <div>
+                      <small>
+                        {formatDate(commit.date)}
+                      </small>
+
+                      <h4>{commit.message}</h4>
+
+                      <p>Author: {commit.author}</p>
+
+                      <a
+                        href={commit.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        View Commit ↗
+                      </a>
+                    </div>
+                  </div>
+                ))}
+
+              </div>
+            ) : (
+              <p>No project history available.</p>
+            )}
           </div>
 
-          <div className="visual-card">
-            <h3>◎ Knowledge Graph</h3>
-            <p>Explore project relationships</p>
-            <p>ChronoGraph → GitHub → Slack → Jira</p>
-            <p>Developers → Frontend</p>
+          {/* DYNAMIC KNOWLEDGE GRAPH */}
+          <div className="visual-card graph-card">
+            <h3>Knowledge Graph</h3>
+
+            <p>
+              Real relationships from your GitHub project.
+            </p>
+
+            {commitsLoading ? (
+              <p>Loading project relationships...</p>
+            ) : commitsError ? (
+              <p>{commitsError}</p>
+            ) : (
+              <div className="graph">
+
+                {/* MAIN PROJECT NODE */}
+                <div className="graph-node central">
+                  ChronoGraph
+                </div>
+
+                {/* REPOSITORY NODE */}
+                <div className="graph-branches">
+                  <div className="graph-node github">
+                    GitHub Repository
+                  </div>
+                </div>
+
+                {/* COMMIT NODES */}
+                <div className="graph-branches">
+                  {commits.map((commit) => (
+                    <a
+                      className="graph-node"
+                      href={commit.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      key={commit.sha}
+                      title={commit.message}
+                    >
+                      {commit.message.length > 25
+                        ? commit.message.substring(0, 25) + "..."
+                        : commit.message}
+                    </a>
+                  ))}
+                </div>
+
+                {/* GRAPH LEGEND */}
+                <div className="graph-legend">
+                  <span>◈ Project</span>
+                  <span>⌘ GitHub Repository</span>
+                  <span>
+                    ✓ Actual Commits: {commits.length}
+                  </span>
+                </div>
+
+              </div>
+            )}
           </div>
+
         </section>
+
+        {/* FOOTER */}
+        <footer>
+          ChronoGraph © 2026 | Organizational History Assistant
+        </footer>
+
       </main>
     </div>
   );
