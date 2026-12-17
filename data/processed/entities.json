@@ -1,0 +1,92 @@
+[
+    {
+        "entity_id": "PERSON:maya_patel",
+        "name": "Maya Patel",
+        "type": "PERSON"
+    },
+    {
+        "entity_id": "PROJECT:aws-to-gcp_migration",
+        "name": "AWS-to-GCP Migration",
+        "type": "PROJECT"
+    },
+    {
+        "entity_id": "TECH:aws",
+        "name": "AWS",
+        "type": "TECHNOLOGY"
+    },
+    {
+        "entity_id": "TECH:gcp",
+        "name": "GCP",
+        "type": "TECHNOLOGY"
+    },
+    {
+        "entity_id": "TICKET:NCLOUD-100",
+        "name": "NCLOUD-100",
+        "type": "TICKET"
+    },
+    {
+        "entity_id": "TECH:backend",
+        "name": "backend",
+        "type": "TECHNOLOGY"
+    },
+    {
+        "entity_id": "PERSON:priya_shah",
+        "name": "Priya Shah",
+        "type": "PERSON"
+    },
+    {
+        "entity_id": "TICKET:NCLOUD-101",
+        "name": "NCLOUD-101",
+        "type": "TICKET"
+    },
+    {
+        "entity_id": "REPO:nexacloud-backend",
+        "name": "nexacloud-backend",
+        "type": "REPOSITORY"
+    },
+    {
+        "entity_id": "PERSON:arjun_mehta",
+        "name": "Arjun Mehta",
+        "type": "PERSON"
+    },
+    {
+        "entity_id": "TECH:google_cloud_storage",
+        "name": "Google Cloud Storage",
+        "type": "TECHNOLOGY"
+    },
+    {
+        "entity_id": "TECH:s3",
+        "name": "S3",
+        "type": "TECHNOLOGY"
+    },
+    {
+        "entity_id": "TICKET:NCLOUD-102",
+        "name": "NCLOUD-102",
+        "type": "TICKET"
+    },
+    {
+        "entity_id": "TICKET:NCLOUD-103",
+        "name": "NCLOUD-103",
+        "type": "TICKET"
+    },
+    {
+        "entity_id": "PERSON:rohan_desai",
+        "name": "Rohan Desai",
+        "type": "PERSON"
+    },
+    {
+        "entity_id": "TECH:staging",
+        "name": "staging",
+        "type": "TECHNOLOGY"
+    },
+    {
+        "entity_id": "TICKET:NCLOUD-104",
+        "name": "NCLOUD-104",
+        "type": "TICKET"
+    },
+    {
+        "entity_id": "TICKET:NCLOUD-105",
+        "name": "NCLOUD-105",
+        "type": "TICKET"
+    }
+]
