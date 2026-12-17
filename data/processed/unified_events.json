@@ -1,0 +1,417 @@
+[
+    {
+        "event_id": "JIRA-001",
+        "timestamp": "2023-05-01T08:30:00Z",
+        "source": "jira",
+        "actor": "Maya Patel",
+        "project": "AWS-to-GCP Migration",
+        "description": "Plan AWS to GCP migration: Define the migration plan, assign responsibilities, and identify the services that need to move from AWS to GCP.",
+        "related_ticket_ids": [
+            "NCLOUD-100"
+        ],
+        "ticket_id": "NCLOUD-100",
+        "original_data": {
+            "event_id": "JIRA-001",
+            "timestamp": "2023-05-01T08:30:00Z",
+            "source": "jira",
+            "ticket_id": "NCLOUD-100",
+            "title": "Plan AWS to GCP migration",
+            "description": "Define the migration plan, assign responsibilities, and identify the services that need to move from AWS to GCP.",
+            "status": "In Progress",
+            "priority": "High",
+            "assignee": "Maya Patel",
+            "project": "AWS-to-GCP Migration"
+        }
+    },
+    {
+        "event_id": "SLACK-001",
+        "timestamp": "2023-05-01T09:00:00Z",
+        "source": "slack",
+        "actor": "Maya Patel",
+        "project": "AWS-to-GCP Migration",
+        "description": "Team, we are starting the NexaCloud migration from AWS to GCP. Arjun will handle backend services, Priya will manage cloud infrastructure, and Rohan will handle testing.",
+        "related_ticket_ids": [
+            "NCLOUD-100"
+        ],
+        "ticket_id": null,
+        "original_data": {
+            "event_id": "SLACK-001",
+            "timestamp": "2023-05-01T09:00:00Z",
+            "source": "slack",
+            "user": "Maya Patel",
+            "channel": "cloud-migration",
+            "project": "AWS-to-GCP Migration",
+            "message": "Team, we are starting the NexaCloud migration from AWS to GCP. Arjun will handle backend services, Priya will manage cloud infrastructure, and Rohan will handle testing.",
+            "related_ticket_ids": [
+                "NCLOUD-100"
+            ]
+        }
+    },
+    {
+        "event_id": "JIRA-002",
+        "timestamp": "2023-05-02T09:00:00Z",
+        "source": "jira",
+        "actor": "Priya Shah",
+        "project": "AWS-to-GCP Migration",
+        "description": "Prepare GCP infrastructure: Configure the GCP network, storage resources, and infrastructure required for the backend migration.",
+        "related_ticket_ids": [
+            "NCLOUD-101"
+        ],
+        "ticket_id": "NCLOUD-101",
+        "original_data": {
+            "event_id": "JIRA-002",
+            "timestamp": "2023-05-02T09:00:00Z",
+            "source": "jira",
+            "ticket_id": "NCLOUD-101",
+            "title": "Prepare GCP infrastructure",
+            "description": "Configure the GCP network, storage resources, and infrastructure required for the backend migration.",
+            "status": "Done",
+            "priority": "High",
+            "assignee": "Priya Shah",
+            "project": "AWS-to-GCP Migration"
+        }
+    },
+    {
+        "event_id": "SLACK-002",
+        "timestamp": "2023-05-02T10:30:00Z",
+        "source": "slack",
+        "actor": "Priya Shah",
+        "project": "AWS-to-GCP Migration",
+        "description": "I have started reviewing the existing AWS infrastructure. We need to prepare the GCP network and storage configuration before moving the backend services.",
+        "related_ticket_ids": [
+            "NCLOUD-101"
+        ],
+        "ticket_id": null,
+        "original_data": {
+            "event_id": "SLACK-002",
+            "timestamp": "2023-05-02T10:30:00Z",
+            "source": "slack",
+            "user": "Priya Shah",
+            "channel": "cloud-migration",
+            "project": "AWS-to-GCP Migration",
+            "message": "I have started reviewing the existing AWS infrastructure. We need to prepare the GCP network and storage configuration before moving the backend services.",
+            "related_ticket_ids": [
+                "NCLOUD-101"
+            ]
+        }
+    },
+    {
+        "event_id": "GITHUB-001",
+        "timestamp": "2023-05-03T09:45:00Z",
+        "source": "github",
+        "actor": "Priya Shah",
+        "project": "AWS-to-GCP Migration",
+        "description": "Add initial GCP infrastructure configuration",
+        "related_ticket_ids": [
+            "NCLOUD-101"
+        ],
+        "ticket_id": null,
+        "original_data": {
+            "event_id": "GITHUB-001",
+            "timestamp": "2023-05-03T09:45:00Z",
+            "source": "github",
+            "commit_id": "a1b2c3d",
+            "author": "Priya Shah",
+            "repository": "nexacloud-backend",
+            "project": "AWS-to-GCP Migration",
+            "commit_message": "Add initial GCP infrastructure configuration",
+            "related_ticket_ids": [
+                "NCLOUD-101"
+            ]
+        }
+    },
+    {
+        "event_id": "JIRA-003",
+        "timestamp": "2023-05-04T09:30:00Z",
+        "source": "jira",
+        "actor": "Arjun Mehta",
+        "project": "AWS-to-GCP Migration",
+        "description": "Migrate backend storage integration: Replace the existing AWS S3 integration with Google Cloud Storage in the backend application.",
+        "related_ticket_ids": [
+            "NCLOUD-102"
+        ],
+        "ticket_id": "NCLOUD-102",
+        "original_data": {
+            "event_id": "JIRA-003",
+            "timestamp": "2023-05-04T09:30:00Z",
+            "source": "jira",
+            "ticket_id": "NCLOUD-102",
+            "title": "Migrate backend storage integration",
+            "description": "Replace the existing AWS S3 integration with Google Cloud Storage in the backend application.",
+            "status": "Done",
+            "priority": "High",
+            "assignee": "Arjun Mehta",
+            "project": "AWS-to-GCP Migration"
+        }
+    },
+    {
+        "event_id": "SLACK-003",
+        "timestamp": "2023-05-04T11:15:00Z",
+        "source": "slack",
+        "actor": "Arjun Mehta",
+        "project": "AWS-to-GCP Migration",
+        "description": "I am updating the backend configuration to support Google Cloud Storage instead of the existing AWS S3 integration.",
+        "related_ticket_ids": [
+            "NCLOUD-102"
+        ],
+        "ticket_id": null,
+        "original_data": {
+            "event_id": "SLACK-003",
+            "timestamp": "2023-05-04T11:15:00Z",
+            "source": "slack",
+            "user": "Arjun Mehta",
+            "channel": "backend-team",
+            "project": "AWS-to-GCP Migration",
+            "message": "I am updating the backend configuration to support Google Cloud Storage instead of the existing AWS S3 integration.",
+            "related_ticket_ids": [
+                "NCLOUD-102"
+            ]
+        }
+    },
+    {
+        "event_id": "GITHUB-002",
+        "timestamp": "2023-05-05T13:20:00Z",
+        "source": "github",
+        "actor": "Arjun Mehta",
+        "project": "AWS-to-GCP Migration",
+        "description": "Replace AWS S3 storage integration with GCP Cloud Storage",
+        "related_ticket_ids": [
+            "NCLOUD-102"
+        ],
+        "ticket_id": null,
+        "original_data": {
+            "event_id": "GITHUB-002",
+            "timestamp": "2023-05-05T13:20:00Z",
+            "source": "github",
+            "commit_id": "e4f5g6h",
+            "author": "Arjun Mehta",
+            "repository": "nexacloud-backend",
+            "project": "AWS-to-GCP Migration",
+            "commit_message": "Replace AWS S3 storage integration with GCP Cloud Storage",
+            "related_ticket_ids": [
+                "NCLOUD-102"
+            ]
+        }
+    },
+    {
+        "event_id": "JIRA-004",
+        "timestamp": "2023-05-06T10:00:00Z",
+        "source": "jira",
+        "actor": "Priya Shah",
+        "project": "AWS-to-GCP Migration",
+        "description": "Fix GCP service account permissions: Resolve the permission issue preventing the backend application from accessing the GCP storage bucket.",
+        "related_ticket_ids": [
+            "NCLOUD-103"
+        ],
+        "ticket_id": "NCLOUD-103",
+        "original_data": {
+            "event_id": "JIRA-004",
+            "timestamp": "2023-05-06T10:00:00Z",
+            "source": "jira",
+            "ticket_id": "NCLOUD-103",
+            "title": "Fix GCP service account permissions",
+            "description": "Resolve the permission issue preventing the backend application from accessing the GCP storage bucket.",
+            "status": "Done",
+            "priority": "Critical",
+            "assignee": "Priya Shah",
+            "project": "AWS-to-GCP Migration"
+        }
+    },
+    {
+        "event_id": "SLACK-004",
+        "timestamp": "2023-05-06T14:20:00Z",
+        "source": "slack",
+        "actor": "Priya Shah",
+        "project": "AWS-to-GCP Migration",
+        "description": "The initial GCP storage setup is complete. However, the service account permissions are preventing the backend from accessing the storage bucket.",
+        "related_ticket_ids": [
+            "NCLOUD-103"
+        ],
+        "ticket_id": null,
+        "original_data": {
+            "event_id": "SLACK-004",
+            "timestamp": "2023-05-06T14:20:00Z",
+            "source": "slack",
+            "user": "Priya Shah",
+            "channel": "cloud-migration",
+            "project": "AWS-to-GCP Migration",
+            "message": "The initial GCP storage setup is complete. However, the service account permissions are preventing the backend from accessing the storage bucket.",
+            "related_ticket_ids": [
+                "NCLOUD-103"
+            ]
+        }
+    },
+    {
+        "event_id": "GITHUB-003",
+        "timestamp": "2023-05-07T10:10:00Z",
+        "source": "github",
+        "actor": "Priya Shah",
+        "project": "AWS-to-GCP Migration",
+        "description": "Update service account permissions for GCP storage access",
+        "related_ticket_ids": [
+            "NCLOUD-103"
+        ],
+        "ticket_id": null,
+        "original_data": {
+            "event_id": "GITHUB-003",
+            "timestamp": "2023-05-07T10:10:00Z",
+            "source": "github",
+            "commit_id": "i7j8k9l",
+            "author": "Priya Shah",
+            "repository": "nexacloud-backend",
+            "project": "AWS-to-GCP Migration",
+            "commit_message": "Update service account permissions for GCP storage access",
+            "related_ticket_ids": [
+                "NCLOUD-103"
+            ]
+        }
+    },
+    {
+        "event_id": "JIRA-005",
+        "timestamp": "2023-05-08T09:15:00Z",
+        "source": "jira",
+        "actor": "Rohan Desai",
+        "project": "AWS-to-GCP Migration",
+        "description": "Test GCP storage integration: Verify storage upload and download functionality in the staging environment.",
+        "related_ticket_ids": [
+            "NCLOUD-104"
+        ],
+        "ticket_id": "NCLOUD-104",
+        "original_data": {
+            "event_id": "JIRA-005",
+            "timestamp": "2023-05-08T09:15:00Z",
+            "source": "jira",
+            "ticket_id": "NCLOUD-104",
+            "title": "Test GCP storage integration",
+            "description": "Verify storage upload and download functionality in the staging environment.",
+            "status": "In Progress",
+            "priority": "High",
+            "assignee": "Rohan Desai",
+            "project": "AWS-to-GCP Migration"
+        }
+    },
+    {
+        "event_id": "SLACK-005",
+        "timestamp": "2023-05-08T16:00:00Z",
+        "source": "slack",
+        "actor": "Arjun Mehta",
+        "project": "AWS-to-GCP Migration",
+        "description": "The storage permission issue has been resolved with Priya's updated service account configuration. The backend integration is ready for staging tests.",
+        "related_ticket_ids": [
+            "NCLOUD-103",
+            "NCLOUD-104"
+        ],
+        "ticket_id": null,
+        "original_data": {
+            "event_id": "SLACK-005",
+            "timestamp": "2023-05-08T16:00:00Z",
+            "source": "slack",
+            "user": "Arjun Mehta",
+            "channel": "backend-team",
+            "project": "AWS-to-GCP Migration",
+            "message": "The storage permission issue has been resolved with Priya's updated service account configuration. The backend integration is ready for staging tests.",
+            "related_ticket_ids": [
+                "NCLOUD-103",
+                "NCLOUD-104"
+            ]
+        }
+    },
+    {
+        "event_id": "GITHUB-004",
+        "timestamp": "2023-05-09T15:30:00Z",
+        "source": "github",
+        "actor": "Arjun Mehta",
+        "project": "AWS-to-GCP Migration",
+        "description": "Add backend retry handling for cloud storage operations",
+        "related_ticket_ids": [
+            "NCLOUD-105"
+        ],
+        "ticket_id": null,
+        "original_data": {
+            "event_id": "GITHUB-004",
+            "timestamp": "2023-05-09T15:30:00Z",
+            "source": "github",
+            "commit_id": "m1n2o3p",
+            "author": "Arjun Mehta",
+            "repository": "nexacloud-backend",
+            "project": "AWS-to-GCP Migration",
+            "commit_message": "Add backend retry handling for cloud storage operations",
+            "related_ticket_ids": [
+                "NCLOUD-105"
+            ]
+        }
+    },
+    {
+        "event_id": "JIRA-006",
+        "timestamp": "2023-05-10T10:30:00Z",
+        "source": "jira",
+        "actor": "Arjun Mehta",
+        "project": "AWS-to-GCP Migration",
+        "description": "Fix cloud storage retry handling: Investigate and fix the retry-related issue discovered during staging tests.",
+        "related_ticket_ids": [
+            "NCLOUD-105"
+        ],
+        "ticket_id": "NCLOUD-105",
+        "original_data": {
+            "event_id": "JIRA-006",
+            "timestamp": "2023-05-10T10:30:00Z",
+            "source": "jira",
+            "ticket_id": "NCLOUD-105",
+            "title": "Fix cloud storage retry handling",
+            "description": "Investigate and fix the retry-related issue discovered during staging tests.",
+            "status": "Done",
+            "priority": "Medium",
+            "assignee": "Arjun Mehta",
+            "project": "AWS-to-GCP Migration"
+        }
+    },
+    {
+        "event_id": "SLACK-006",
+        "timestamp": "2023-05-10T12:00:00Z",
+        "source": "slack",
+        "actor": "Rohan Desai",
+        "project": "AWS-to-GCP Migration",
+        "description": "Initial staging tests are complete. Storage uploads and downloads are working. I found one retry-related issue that needs to be fixed before final approval.",
+        "related_ticket_ids": [
+            "NCLOUD-105"
+        ],
+        "ticket_id": null,
+        "original_data": {
+            "event_id": "SLACK-006",
+            "timestamp": "2023-05-10T12:00:00Z",
+            "source": "slack",
+            "user": "Rohan Desai",
+            "channel": "qa-team",
+            "project": "AWS-to-GCP Migration",
+            "message": "Initial staging tests are complete. Storage uploads and downloads are working. I found one retry-related issue that needs to be fixed before final approval.",
+            "related_ticket_ids": [
+                "NCLOUD-105"
+            ]
+        }
+    },
+    {
+        "event_id": "GITHUB-005",
+        "timestamp": "2023-05-11T11:00:00Z",
+        "source": "github",
+        "actor": "Rohan Desai",
+        "project": "AWS-to-GCP Migration",
+        "description": "Add automated tests for GCP storage upload and download",
+        "related_ticket_ids": [
+            "NCLOUD-104"
+        ],
+        "ticket_id": null,
+        "original_data": {
+            "event_id": "GITHUB-005",
+            "timestamp": "2023-05-11T11:00:00Z",
+            "source": "github",
+            "commit_id": "q4r5s6t",
+            "author": "Rohan Desai",
+            "repository": "nexacloud-backend",
+            "project": "AWS-to-GCP Migration",
+            "commit_message": "Add automated tests for GCP storage upload and download",
+            "related_ticket_ids": [
+                "NCLOUD-104"
+            ]
+        }
+    }
+]
