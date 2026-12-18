@@ -1,5 +1,6 @@
 
 import os
+import re
 import requests
 
 from dotenv import load_dotenv
@@ -87,11 +88,12 @@ class ChatRequest(BaseModel):
     question: str
 
 # =====================================
-# CHAT ENDPOINT
+# CHAT ENDPOINT - GITHUB SEARCH
 # =====================================
 
 @app.post("/api/chat")
 def chat(request: ChatRequest):
+
     question = request.question.strip()
 
     if not question:
@@ -100,28 +102,128 @@ def chat(request: ChatRequest):
             "sources": []
         }
 
+    # Fetch actual GitHub commit history
+    github_data = get_github_commits()
+
+    commits = github_data.get("commits", [])
+
+    if not commits:
+        return {
+            "answer": "No GitHub commits were found.",
+            "sources": []
+        }
+
+    # Words to ignore during searching
+    stop_words = {
+        "what", "when", "where", "who", "why", "how",
+        "the", "is", "was", "were", "did", "does", "do",
+        "we", "our", "a", "an", "in", "on", "of",
+        "to", "for", "and", "me", "tell", "about",
+        "please", "can", "you", "show", "find"
+    }
+
+    # Convert question into searchable words
+    question_words = {
+        word
+        for word in re.findall(r"[a-z0-9]+", question.lower())
+        if word not in stop_words
+    }
+
+    if not question_words:
+        return {
+            "answer": "Please ask a more specific question about the project.",
+            "sources": []
+        }
+
+    # =====================================
+    # SEARCH GITHUB COMMITS
+    # =====================================
+
+    matching_commits = []
+
+    for commit in commits:
+
+        message = commit.get("message", "")
+        author = commit.get("author", "")
+        date = commit.get("date", "")
+
+        searchable_text = (
+            message + " " + author + " " + date
+        ).lower()
+
+        commit_words = set(
+            re.findall(r"[a-z0-9]+", searchable_text)
+        )
+
+        # Calculate matching word score
+        score = len(question_words.intersection(commit_words))
+
+        if score > 0:
+            matching_commits.append({
+                "score": score,
+                "commit": commit
+            })
+
+    # =====================================
+    # SORT RESULTS BY RELEVANCE
+    # =====================================
+
+    matching_commits.sort(
+        key=lambda item: item["score"],
+        reverse=True
+    )
+
+    if not matching_commits:
+        return {
+            "answer": (
+                "I couldn't find any GitHub commits "
+                "matching your question. Try asking "
+                "about a development day, feature, or change."
+            ),
+            "sources": []
+        }
+
+    # Select top 5 matching commits
+    selected_commits = [
+        item["commit"]
+        for item in matching_commits[:5]
+    ]
+
+    # =====================================
+    # GENERATE CHATBOT ANSWER
+    # =====================================
+
+    answer = (
+        f"I found {len(matching_commits)} matching "
+        f"GitHub commit(s) in the project history.\n\n"
+        "Here are the most relevant changes:\n"
+    )
+
+    for index, commit in enumerate(selected_commits, start=1):
+
+        answer += (
+            f"\n{index}. {commit['message']}"
+            f"\n   Author: {commit['author']}"
+            f"\n   Date: {commit['date']}\n"
+        )
+
+    # =====================================
+    # PREPARE GITHUB SOURCES
+    # =====================================
+
+    sources = [
+        {
+            "platform": "GitHub",
+            "title": commit["message"],
+            "date": commit["date"],
+            "url": commit["url"]
+        }
+        for commit in selected_commits
+    ]
+
     return {
-        "answer": (
-            "The team started the ChronoGraph project "
-            "to build an organizational history assistant."
-        ),
-        "sources": [
-            {
-                "platform": "GitHub",
-                "title": "Project Initialization",
-                "date": "Dec 10, 2026"
-            },
-            {
-                "platform": "Slack",
-                "title": "ChronoGraph Discussion",
-                "date": "Dec 12, 2026"
-            },
-            {
-                "platform": "Jira",
-                "title": "Frontend Development Task",
-                "date": "Dec 14, 2026"
-            }
-        ]
+        "answer": answer,
+        "sources": sources
     }
 
 # =====================================
@@ -163,6 +265,7 @@ def get_github_repositories():
             )
 
         response.raise_for_status()
+
         repo = response.json()
 
         return {
