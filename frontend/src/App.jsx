@@ -363,16 +363,30 @@ function App() {
 
               <p>{message.text}</p>
 
-              {/* SOURCES */}
+              {/* SOURCES - DAY 6 IMPROVEMENT */}
               {message.type === "assistant" &&
                 message.sources?.length > 0 && (
                   <div className="sources">
                     <strong>Information Sources</strong>
 
                     {message.sources.map((source, index) => (
-                      <div
+                      <a
                         className="source-item"
-                        key={index}
+                        key={`${source.url || source.title}-${index}`}
+                        href={source.url || undefined}
+                        target={source.url ? "_blank" : undefined}
+                        rel={
+                          source.url
+                            ? "noopener noreferrer"
+                            : undefined
+                        }
+                        style={{
+                          textDecoration: "none",
+                          color: "inherit",
+                          cursor: source.url
+                            ? "pointer"
+                            : "default",
+                        }}
                       >
                         <span>
                           {getSourceIcon(source.platform)}{" "}
@@ -380,9 +394,9 @@ function App() {
                         </span>
 
                         <small>
-                          {source.title} · {source.date}
+                          {source.title} · {formatDate(source.date)}
                         </small>
-                      </div>
+                      </a>
                     ))}
                   </div>
                 )}
