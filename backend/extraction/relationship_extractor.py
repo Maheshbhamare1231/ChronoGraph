@@ -1,9 +1,9 @@
 
 import json
+import re
 from pathlib import Path
 
 
-# Project paths
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 INPUT_FILE = BASE_DIR / "data" / "processed" / "unified_events.json"
@@ -12,10 +12,7 @@ OUTPUT_FILE = BASE_DIR / "data" / "processed" / "relationships.json"
 
 
 def load_json(file_path):
-    """Load and validate a JSON file."""
-
-    if not file_path.exists():
-        raise FileNotFoundError(f"File not found: {file_path}")
+    """Load JSON data from a file."""
 
     with open(file_path, "r", encoding="utf-8") as file:
         return json.load(file)
@@ -23,18 +20,18 @@ def load_json(file_path):
 
 def create_relationship(
     relationships,
-    source_id,
+    source_entity_id,
     relationship_type,
-    target_id,
+    target_entity_id,
     event,
 ):
-    """Create a relationship with temporal evidence."""
+    """Create a relationship with event-level evidence."""
 
     relationship = {
         "relationship_id": f"REL-{len(relationships) + 1:03d}",
-        "source_entity_id": source_id,
+        "source_entity_id": source_entity_id,
         "relationship_type": relationship_type,
-        "target_entity_id": target_id,
+        "target_entity_id": target_entity_id,
         "event_id": event["event_id"],
         "timestamp": event["timestamp"],
         "source": event["source"],
@@ -45,7 +42,7 @@ def create_relationship(
 
 
 def extract_relationships(events, entities):
-    """Extract relationships supported by source events."""
+    """Extract relationships between entities from events."""
 
     relationships = []
 
@@ -54,31 +51,58 @@ def extract_relationships(events, entities):
         for entity in entities
     }
 
+    # Build entity lookup dictionaries.
+    person_lookup = {}
+    project_lookup = {}
+    ticket_lookup = {}
+    repository_lookup = {}
+    technology_entities = []
+
+    for entity in entities:
+
+        entity_type = entity.get("type")
+        entity_id = entity["entity_id"]
+        entity_name = entity["name"]
+
+        if entity_type == "PERSON":
+            person_lookup[entity_name.lower()] = entity_id
+
+        elif entity_type == "PROJECT":
+            project_lookup[entity_name.lower()] = entity_id
+
+        elif entity_type == "TICKET":
+            ticket_lookup[entity_name.upper()] = entity_id
+
+        elif entity_type == "REPOSITORY":
+            repository_lookup[entity_name.lower()] = entity_id
+
+        elif entity_type == "TECHNOLOGY":
+            technology_entities.append(entity)
+
     for event in events:
 
         actor = event.get("actor")
         project = event.get("project")
-        original = event.get("original_data", {})
+        description = event.get("description", "")
 
-        # Create entity IDs
+        original_data = event.get("original_data", {})
+
+        if not isinstance(original_data, dict):
+            original_data = {}
+
+        # 1. Person participates in a project event.
         person_id = None
-        project_id = None
 
         if actor:
-            person_id = (
-                "PERSON:" + actor.lower().replace(" ", "_")
-            )
+            person_id = person_lookup.get(actor.lower())
+
+        project_id = None
 
         if project:
-            project_id = (
-                "PROJECT:" + project.lower().replace(" ", "_")
-            )
+            project_id = project_lookup.get(project.lower())
 
-        # 1. Person participated in project
-        if (
-            person_id in entity_ids
-            and project_id in entity_ids
-        ):
+        if person_id and project_id:
+
             create_relationship(
                 relationships,
                 person_id,
@@ -87,93 +111,132 @@ def extract_relationships(events, entities):
                 event,
             )
 
-        # 2. Person's event references Jira tickets
-        ticket_ids = set(event.get("related_ticket_ids", []))
+        # 2. Person references a ticket.
+        related_ticket_ids = event.get("related_ticket_ids", [])
 
         if event.get("ticket_id"):
-            ticket_ids.add(event["ticket_id"])
+            related_ticket_ids = list(related_ticket_ids) + [
+                event["ticket_id"]
+            ]
 
-        for ticket_id in sorted(ticket_ids):
+        for ticket in set(related_ticket_ids):
 
-            ticket_entity_id = "TICKET:" + ticket_id
+            ticket_id = ticket_lookup.get(str(ticket).upper())
 
-            if (
-                person_id in entity_ids
-                and ticket_entity_id in entity_ids
-            ):
+            if person_id and ticket_id:
+
                 create_relationship(
                     relationships,
                     person_id,
                     "REFERENCED_TICKET",
-                    ticket_entity_id,
+                    ticket_id,
                     event,
                 )
 
-        # 3. Jira project contains ticket
+        # 3. Project contains a Jira ticket.
         if event.get("source") == "jira":
 
-            ticket_id = event.get("ticket_id")
-            ticket_entity_id = (
-                "TICKET:" + ticket_id if ticket_id else None
-            )
+            ticket = event.get("ticket_id")
 
-            if (
-                project_id in entity_ids
-                and ticket_entity_id in entity_ids
-            ):
-                create_relationship(
-                    relationships,
-                    project_id,
-                    "CONTAINS_TICKET",
-                    ticket_entity_id,
-                    event,
-                )
+            if ticket:
+                ticket_id = ticket_lookup.get(str(ticket).upper())
 
-            # 4. Jira assignee assigned to ticket
-            assignee = original.get("assignee") or actor
+                if project_id and ticket_id:
 
-            if assignee and ticket_id:
-                assignee_id = (
-                    "PERSON:" + assignee.lower().replace(" ", "_")
-                )
-
-                if (
-                    assignee_id in entity_ids
-                    and ticket_entity_id in entity_ids
-                ):
                     create_relationship(
                         relationships,
-                        assignee_id,
-                        "ASSIGNED_TO",
-                        ticket_entity_id,
+                        project_id,
+                        "CONTAINS_TICKET",
+                        ticket_id,
                         event,
                     )
 
-        # 5. GitHub contributor committed to repository
+        # 4. Jira ticket is assigned to a person.
+        if event.get("source") == "jira":
+
+            assignee = (
+                original_data.get("assignee")
+                or original_data.get("assigned_to")
+            )
+
+            ticket = event.get("ticket_id")
+
+            if assignee and ticket:
+
+                assignee_id = person_lookup.get(
+                    str(assignee).lower()
+                )
+
+                ticket_id = ticket_lookup.get(
+                    str(ticket).upper()
+                )
+
+                if assignee_id and ticket_id:
+
+                    create_relationship(
+                        relationships,
+                        ticket_id,
+                        "ASSIGNED_TO",
+                        assignee_id,
+                        event,
+                    )
+
+        # 5. GitHub author commits to a repository.
         if event.get("source") == "github":
 
-            author = original.get("author") or actor
-            repository = original.get("repository")
+            author = (
+                original_data.get("author")
+                or actor
+            )
+
+            repository = (
+                original_data.get("repository")
+                or original_data.get("repo")
+            )
 
             if author and repository:
 
-                author_id = (
-                    "PERSON:" + author.lower().replace(" ", "_")
+                author_id = person_lookup.get(
+                    str(author).lower()
                 )
 
-                repository_id = (
-                    "REPO:" + repository.lower()
+                repository_id = repository_lookup.get(
+                    str(repository).lower()
                 )
 
-                if (
-                    author_id in entity_ids
-                    and repository_id in entity_ids
-                ):
+                if author_id and repository_id:
+
                     create_relationship(
                         relationships,
                         author_id,
                         "COMMITTED_TO",
                         repository_id,
+                        event,
+                    )
+
+        # 6. Person's event explicitly mentions a technology.
+        if person_id:
+
+            description_lower = description.lower()
+
+            for entity in technology_entities:
+
+                technology_name = entity["name"].lower()
+                technology_id = entity["entity_id"]
+
+                pattern = (
+                    r"(?<!\w)"
+                    + re.escape(technology_name)
+                    + r"(?!\w)"
+                )
+
+                if re.search(pattern, description_lower):
+
+                    create_relationship(
+                        relationships,
+                        person_id,
+                        "MENTIONED_TECHNOLOGY",
+                        technology_id,
                         event,
                     )
 
@@ -208,36 +271,50 @@ def validate_relationships(relationships, entities, events):
 
         if relationship["source_entity_id"] not in entity_ids:
             raise ValueError(
-                f"Unknown source entity: {relationship['source_entity_id']}"
+                f"Unknown source entity: {relationship_id}"
             )
 
         if relationship["target_entity_id"] not in entity_ids:
             raise ValueError(
-                f"Unknown target entity: {relationship['target_entity_id']}"
+                f"Unknown target entity: {relationship_id}"
             )
 
         if relationship["event_id"] not in event_ids:
             raise ValueError(
-                f"Unknown source event: {relationship['event_id']}"
+                f"Unknown event: {relationship_id}"
             )
 
-        if not relationship["timestamp"]:
-            raise ValueError("Missing relationship timestamp.")
+        if not relationship.get("timestamp"):
+            raise ValueError(
+                f"Missing timestamp: {relationship_id}"
+            )
 
-        if not relationship["evidence"]:
-            raise ValueError("Missing relationship evidence.")
+        if not relationship.get("evidence"):
+            raise ValueError(
+                f"Missing evidence: {relationship_id}"
+            )
 
     return True
 
 
 def main():
 
-    print("Starting ChronoGraph Relationship Extraction...")
+    print("Loading events and entities...")
 
     events = load_json(INPUT_FILE)
     entities = load_json(ENTITIES_FILE)
 
-    relationships = extract_relationships(events, entities)
+    print(f"Loaded events: {len(events)}")
+    print(f"Loaded entities: {len(entities)}")
+
+    print("\nExtracting relationships...")
+
+    relationships = extract_relationships(
+        events,
+        entities,
+    )
+
+    print("Validating relationships...")
 
     validate_relationships(
         relationships,
@@ -245,9 +322,12 @@ def main():
         events,
     )
 
-    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(
+        OUTPUT_FILE,
+        "w",
+        encoding="utf-8",
+    ) as file:
 
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as file:
         json.dump(
             relationships,
             file,
@@ -255,28 +335,30 @@ def main():
             ensure_ascii=False,
         )
 
-    print("\n========== RELATIONSHIP EXTRACTION SUMMARY ==========")
+    print("\nRELATIONSHIP EXTRACTION SUCCESSFUL!")
 
-    print(f"Events processed: {len(events)}")
-    print(f"Entities available: {len(entities)}")
-    print(f"Relationships extracted: {len(relationships)}")
+    print(f"Total relationships: {len(relationships)}")
 
     relationship_counts = {}
 
     for relationship in relationships:
-        relation_type = relationship["relationship_type"]
 
-        relationship_counts[relation_type] = (
-            relationship_counts.get(relation_type, 0) + 1
+        relationship_type = relationship["relationship_type"]
+
+        relationship_counts[relationship_type] = (
+            relationship_counts.get(relationship_type, 0) + 1
         )
 
-    for relation_type, count in sorted(relationship_counts.items()):
-        print(f"{relation_type}: {count}")
+    print("\nRelationship type breakdown:")
 
-    print("\nRelationship validation: PASSED")
+    for relationship_type, count in sorted(
+        relationship_counts.items()
+    ):
+
+        print(f"{relationship_type}: {count}")
+
+    print("\nValidation: PASSED")
     print(f"Output saved to: {OUTPUT_FILE}")
-
-    print("\nDAY 4 RELATIONSHIP EXTRACTION SUCCESSFUL!")
 
 
 if __name__ == "__main__":

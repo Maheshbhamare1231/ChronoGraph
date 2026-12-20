@@ -1,11 +1,11 @@
 {
     "graph_name": "ChronoGraph Temporal Knowledge Graph",
-    "created_at": "2026-12-19T16:50:12.726266+00:00",
+    "created_at": "2026-12-20T17:40:05.826007+00:00",
     "directed": true,
     "multigraph": true,
     "statistics": {
         "total_nodes": 18,
-        "total_edges": 52
+        "total_edges": 87
     },
     "nodes": [
         {
@@ -113,7 +113,7 @@
         {
             "source_entity_id": "PERSON:maya_patel",
             "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-005",
+            "relationship_id": "REL-007",
             "relationship_type": "PARTICIPATED_IN",
             "event_id": "SLACK-001",
             "timestamp": "2023-05-01T09:00:00Z",
@@ -133,8 +133,18 @@
         {
             "source_entity_id": "PERSON:maya_patel",
             "target_entity_id": "TICKET:NCLOUD-100",
-            "relationship_id": "REL-004",
-            "relationship_type": "ASSIGNED_TO",
+            "relationship_id": "REL-008",
+            "relationship_type": "REFERENCED_TICKET",
+            "event_id": "SLACK-001",
+            "timestamp": "2023-05-01T09:00:00Z",
+            "source": "slack",
+            "evidence": "Team, we are starting the NexaCloud migration from AWS to GCP. Arjun will handle backend services, Priya will manage cloud infrastructure, and Rohan will handle testing."
+        },
+        {
+            "source_entity_id": "PERSON:maya_patel",
+            "target_entity_id": "TECH:aws",
+            "relationship_id": "REL-005",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
             "event_id": "JIRA-001",
             "timestamp": "2023-05-01T08:30:00Z",
             "source": "jira",
@@ -142,9 +152,39 @@
         },
         {
             "source_entity_id": "PERSON:maya_patel",
-            "target_entity_id": "TICKET:NCLOUD-100",
+            "target_entity_id": "TECH:aws",
+            "relationship_id": "REL-009",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "SLACK-001",
+            "timestamp": "2023-05-01T09:00:00Z",
+            "source": "slack",
+            "evidence": "Team, we are starting the NexaCloud migration from AWS to GCP. Arjun will handle backend services, Priya will manage cloud infrastructure, and Rohan will handle testing."
+        },
+        {
+            "source_entity_id": "PERSON:maya_patel",
+            "target_entity_id": "TECH:gcp",
             "relationship_id": "REL-006",
-            "relationship_type": "REFERENCED_TICKET",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "JIRA-001",
+            "timestamp": "2023-05-01T08:30:00Z",
+            "source": "jira",
+            "evidence": "Plan AWS to GCP migration: Define the migration plan, assign responsibilities, and identify the services that need to move from AWS to GCP."
+        },
+        {
+            "source_entity_id": "PERSON:maya_patel",
+            "target_entity_id": "TECH:gcp",
+            "relationship_id": "REL-010",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "SLACK-001",
+            "timestamp": "2023-05-01T09:00:00Z",
+            "source": "slack",
+            "evidence": "Team, we are starting the NexaCloud migration from AWS to GCP. Arjun will handle backend services, Priya will manage cloud infrastructure, and Rohan will handle testing."
+        },
+        {
+            "source_entity_id": "PERSON:maya_patel",
+            "target_entity_id": "TECH:backend",
+            "relationship_id": "REL-011",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
             "event_id": "SLACK-001",
             "timestamp": "2023-05-01T09:00:00Z",
             "source": "slack",
@@ -163,7 +203,7 @@
         {
             "source_entity_id": "PROJECT:aws-to-gcp_migration",
             "target_entity_id": "TICKET:NCLOUD-101",
-            "relationship_id": "REL-009",
+            "relationship_id": "REL-014",
             "relationship_type": "CONTAINS_TICKET",
             "event_id": "JIRA-002",
             "timestamp": "2023-05-02T09:00:00Z",
@@ -173,7 +213,7 @@
         {
             "source_entity_id": "PROJECT:aws-to-gcp_migration",
             "target_entity_id": "TICKET:NCLOUD-102",
-            "relationship_id": "REL-018",
+            "relationship_id": "REL-029",
             "relationship_type": "CONTAINS_TICKET",
             "event_id": "JIRA-003",
             "timestamp": "2023-05-04T09:30:00Z",
@@ -183,7 +223,7 @@
         {
             "source_entity_id": "PROJECT:aws-to-gcp_migration",
             "target_entity_id": "TICKET:NCLOUD-103",
-            "relationship_id": "REL-027",
+            "relationship_id": "REL-049",
             "relationship_type": "CONTAINS_TICKET",
             "event_id": "JIRA-004",
             "timestamp": "2023-05-06T10:00:00Z",
@@ -193,7 +233,7 @@
         {
             "source_entity_id": "PROJECT:aws-to-gcp_migration",
             "target_entity_id": "TICKET:NCLOUD-104",
-            "relationship_id": "REL-036",
+            "relationship_id": "REL-063",
             "relationship_type": "CONTAINS_TICKET",
             "event_id": "JIRA-005",
             "timestamp": "2023-05-08T09:15:00Z",
@@ -203,7 +243,7 @@
         {
             "source_entity_id": "PROJECT:aws-to-gcp_migration",
             "target_entity_id": "TICKET:NCLOUD-105",
-            "relationship_id": "REL-046",
+            "relationship_id": "REL-078",
             "relationship_type": "CONTAINS_TICKET",
             "event_id": "JIRA-006",
             "timestamp": "2023-05-10T10:30:00Z",
@@ -211,89 +251,89 @@
             "evidence": "Fix cloud storage retry handling: Investigate and fix the retry-related issue discovered during staging tests."
         },
         {
-            "source_entity_id": "PERSON:priya_shah",
-            "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-007",
-            "relationship_type": "PARTICIPATED_IN",
-            "event_id": "JIRA-002",
-            "timestamp": "2023-05-02T09:00:00Z",
-            "source": "jira",
-            "evidence": "Prepare GCP infrastructure: Configure the GCP network, storage resources, and infrastructure required for the backend migration."
-        },
-        {
-            "source_entity_id": "PERSON:priya_shah",
-            "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-011",
-            "relationship_type": "PARTICIPATED_IN",
-            "event_id": "SLACK-002",
-            "timestamp": "2023-05-02T10:30:00Z",
-            "source": "slack",
-            "evidence": "I have started reviewing the existing AWS infrastructure. We need to prepare the GCP network and storage configuration before moving the backend services."
-        },
-        {
-            "source_entity_id": "PERSON:priya_shah",
-            "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-013",
-            "relationship_type": "PARTICIPATED_IN",
-            "event_id": "GITHUB-001",
-            "timestamp": "2023-05-03T09:45:00Z",
-            "source": "github",
-            "evidence": "Add initial GCP infrastructure configuration"
-        },
-        {
-            "source_entity_id": "PERSON:priya_shah",
-            "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-025",
-            "relationship_type": "PARTICIPATED_IN",
-            "event_id": "JIRA-004",
-            "timestamp": "2023-05-06T10:00:00Z",
-            "source": "jira",
-            "evidence": "Fix GCP service account permissions: Resolve the permission issue preventing the backend application from accessing the GCP storage bucket."
-        },
-        {
-            "source_entity_id": "PERSON:priya_shah",
-            "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-029",
-            "relationship_type": "PARTICIPATED_IN",
-            "event_id": "SLACK-004",
-            "timestamp": "2023-05-06T14:20:00Z",
-            "source": "slack",
-            "evidence": "The initial GCP storage setup is complete. However, the service account permissions are preventing the backend from accessing the storage bucket."
-        },
-        {
-            "source_entity_id": "PERSON:priya_shah",
-            "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-031",
-            "relationship_type": "PARTICIPATED_IN",
-            "event_id": "GITHUB-003",
-            "timestamp": "2023-05-07T10:10:00Z",
-            "source": "github",
-            "evidence": "Update service account permissions for GCP storage access"
-        },
-        {
-            "source_entity_id": "PERSON:priya_shah",
-            "target_entity_id": "TICKET:NCLOUD-101",
-            "relationship_id": "REL-008",
-            "relationship_type": "REFERENCED_TICKET",
-            "event_id": "JIRA-002",
-            "timestamp": "2023-05-02T09:00:00Z",
-            "source": "jira",
-            "evidence": "Prepare GCP infrastructure: Configure the GCP network, storage resources, and infrastructure required for the backend migration."
-        },
-        {
-            "source_entity_id": "PERSON:priya_shah",
-            "target_entity_id": "TICKET:NCLOUD-101",
-            "relationship_id": "REL-010",
+            "source_entity_id": "TICKET:NCLOUD-100",
+            "target_entity_id": "PERSON:maya_patel",
+            "relationship_id": "REL-004",
             "relationship_type": "ASSIGNED_TO",
-            "event_id": "JIRA-002",
-            "timestamp": "2023-05-02T09:00:00Z",
+            "event_id": "JIRA-001",
+            "timestamp": "2023-05-01T08:30:00Z",
             "source": "jira",
-            "evidence": "Prepare GCP infrastructure: Configure the GCP network, storage resources, and infrastructure required for the backend migration."
+            "evidence": "Plan AWS to GCP migration: Define the migration plan, assign responsibilities, and identify the services that need to move from AWS to GCP."
         },
         {
             "source_entity_id": "PERSON:priya_shah",
-            "target_entity_id": "TICKET:NCLOUD-101",
+            "target_entity_id": "PROJECT:aws-to-gcp_migration",
             "relationship_id": "REL-012",
+            "relationship_type": "PARTICIPATED_IN",
+            "event_id": "JIRA-002",
+            "timestamp": "2023-05-02T09:00:00Z",
+            "source": "jira",
+            "evidence": "Prepare GCP infrastructure: Configure the GCP network, storage resources, and infrastructure required for the backend migration."
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "PROJECT:aws-to-gcp_migration",
+            "relationship_id": "REL-018",
+            "relationship_type": "PARTICIPATED_IN",
+            "event_id": "SLACK-002",
+            "timestamp": "2023-05-02T10:30:00Z",
+            "source": "slack",
+            "evidence": "I have started reviewing the existing AWS infrastructure. We need to prepare the GCP network and storage configuration before moving the backend services."
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "PROJECT:aws-to-gcp_migration",
+            "relationship_id": "REL-023",
+            "relationship_type": "PARTICIPATED_IN",
+            "event_id": "GITHUB-001",
+            "timestamp": "2023-05-03T09:45:00Z",
+            "source": "github",
+            "evidence": "Add initial GCP infrastructure configuration"
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "PROJECT:aws-to-gcp_migration",
+            "relationship_id": "REL-047",
+            "relationship_type": "PARTICIPATED_IN",
+            "event_id": "JIRA-004",
+            "timestamp": "2023-05-06T10:00:00Z",
+            "source": "jira",
+            "evidence": "Fix GCP service account permissions: Resolve the permission issue preventing the backend application from accessing the GCP storage bucket."
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "PROJECT:aws-to-gcp_migration",
+            "relationship_id": "REL-053",
+            "relationship_type": "PARTICIPATED_IN",
+            "event_id": "SLACK-004",
+            "timestamp": "2023-05-06T14:20:00Z",
+            "source": "slack",
+            "evidence": "The initial GCP storage setup is complete. However, the service account permissions are preventing the backend from accessing the storage bucket."
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "PROJECT:aws-to-gcp_migration",
+            "relationship_id": "REL-057",
+            "relationship_type": "PARTICIPATED_IN",
+            "event_id": "GITHUB-003",
+            "timestamp": "2023-05-07T10:10:00Z",
+            "source": "github",
+            "evidence": "Update service account permissions for GCP storage access"
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "TICKET:NCLOUD-101",
+            "relationship_id": "REL-013",
+            "relationship_type": "REFERENCED_TICKET",
+            "event_id": "JIRA-002",
+            "timestamp": "2023-05-02T09:00:00Z",
+            "source": "jira",
+            "evidence": "Prepare GCP infrastructure: Configure the GCP network, storage resources, and infrastructure required for the backend migration."
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "TICKET:NCLOUD-101",
+            "relationship_id": "REL-019",
             "relationship_type": "REFERENCED_TICKET",
             "event_id": "SLACK-002",
             "timestamp": "2023-05-02T10:30:00Z",
@@ -303,7 +343,7 @@
         {
             "source_entity_id": "PERSON:priya_shah",
             "target_entity_id": "TICKET:NCLOUD-101",
-            "relationship_id": "REL-014",
+            "relationship_id": "REL-024",
             "relationship_type": "REFERENCED_TICKET",
             "event_id": "GITHUB-001",
             "timestamp": "2023-05-03T09:45:00Z",
@@ -312,8 +352,118 @@
         },
         {
             "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "TECH:gcp",
+            "relationship_id": "REL-016",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "JIRA-002",
+            "timestamp": "2023-05-02T09:00:00Z",
+            "source": "jira",
+            "evidence": "Prepare GCP infrastructure: Configure the GCP network, storage resources, and infrastructure required for the backend migration."
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "TECH:gcp",
+            "relationship_id": "REL-021",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "SLACK-002",
+            "timestamp": "2023-05-02T10:30:00Z",
+            "source": "slack",
+            "evidence": "I have started reviewing the existing AWS infrastructure. We need to prepare the GCP network and storage configuration before moving the backend services."
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "TECH:gcp",
+            "relationship_id": "REL-026",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "GITHUB-001",
+            "timestamp": "2023-05-03T09:45:00Z",
+            "source": "github",
+            "evidence": "Add initial GCP infrastructure configuration"
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "TECH:gcp",
+            "relationship_id": "REL-051",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "JIRA-004",
+            "timestamp": "2023-05-06T10:00:00Z",
+            "source": "jira",
+            "evidence": "Fix GCP service account permissions: Resolve the permission issue preventing the backend application from accessing the GCP storage bucket."
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "TECH:gcp",
+            "relationship_id": "REL-055",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "SLACK-004",
+            "timestamp": "2023-05-06T14:20:00Z",
+            "source": "slack",
+            "evidence": "The initial GCP storage setup is complete. However, the service account permissions are preventing the backend from accessing the storage bucket."
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "TECH:gcp",
+            "relationship_id": "REL-060",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "GITHUB-003",
+            "timestamp": "2023-05-07T10:10:00Z",
+            "source": "github",
+            "evidence": "Update service account permissions for GCP storage access"
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "TECH:backend",
+            "relationship_id": "REL-017",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "JIRA-002",
+            "timestamp": "2023-05-02T09:00:00Z",
+            "source": "jira",
+            "evidence": "Prepare GCP infrastructure: Configure the GCP network, storage resources, and infrastructure required for the backend migration."
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "TECH:backend",
+            "relationship_id": "REL-022",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "SLACK-002",
+            "timestamp": "2023-05-02T10:30:00Z",
+            "source": "slack",
+            "evidence": "I have started reviewing the existing AWS infrastructure. We need to prepare the GCP network and storage configuration before moving the backend services."
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "TECH:backend",
+            "relationship_id": "REL-052",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "JIRA-004",
+            "timestamp": "2023-05-06T10:00:00Z",
+            "source": "jira",
+            "evidence": "Fix GCP service account permissions: Resolve the permission issue preventing the backend application from accessing the GCP storage bucket."
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "TECH:backend",
+            "relationship_id": "REL-056",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "SLACK-004",
+            "timestamp": "2023-05-06T14:20:00Z",
+            "source": "slack",
+            "evidence": "The initial GCP storage setup is complete. However, the service account permissions are preventing the backend from accessing the storage bucket."
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
+            "target_entity_id": "TECH:aws",
+            "relationship_id": "REL-020",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "SLACK-002",
+            "timestamp": "2023-05-02T10:30:00Z",
+            "source": "slack",
+            "evidence": "I have started reviewing the existing AWS infrastructure. We need to prepare the GCP network and storage configuration before moving the backend services."
+        },
+        {
+            "source_entity_id": "PERSON:priya_shah",
             "target_entity_id": "REPO:nexacloud-backend",
-            "relationship_id": "REL-015",
+            "relationship_id": "REL-025",
             "relationship_type": "COMMITTED_TO",
             "event_id": "GITHUB-001",
             "timestamp": "2023-05-03T09:45:00Z",
@@ -323,7 +473,7 @@
         {
             "source_entity_id": "PERSON:priya_shah",
             "target_entity_id": "REPO:nexacloud-backend",
-            "relationship_id": "REL-033",
+            "relationship_id": "REL-059",
             "relationship_type": "COMMITTED_TO",
             "event_id": "GITHUB-003",
             "timestamp": "2023-05-07T10:10:00Z",
@@ -333,7 +483,7 @@
         {
             "source_entity_id": "PERSON:priya_shah",
             "target_entity_id": "TICKET:NCLOUD-103",
-            "relationship_id": "REL-026",
+            "relationship_id": "REL-048",
             "relationship_type": "REFERENCED_TICKET",
             "event_id": "JIRA-004",
             "timestamp": "2023-05-06T10:00:00Z",
@@ -343,17 +493,7 @@
         {
             "source_entity_id": "PERSON:priya_shah",
             "target_entity_id": "TICKET:NCLOUD-103",
-            "relationship_id": "REL-028",
-            "relationship_type": "ASSIGNED_TO",
-            "event_id": "JIRA-004",
-            "timestamp": "2023-05-06T10:00:00Z",
-            "source": "jira",
-            "evidence": "Fix GCP service account permissions: Resolve the permission issue preventing the backend application from accessing the GCP storage bucket."
-        },
-        {
-            "source_entity_id": "PERSON:priya_shah",
-            "target_entity_id": "TICKET:NCLOUD-103",
-            "relationship_id": "REL-030",
+            "relationship_id": "REL-054",
             "relationship_type": "REFERENCED_TICKET",
             "event_id": "SLACK-004",
             "timestamp": "2023-05-06T14:20:00Z",
@@ -363,17 +503,27 @@
         {
             "source_entity_id": "PERSON:priya_shah",
             "target_entity_id": "TICKET:NCLOUD-103",
-            "relationship_id": "REL-032",
+            "relationship_id": "REL-058",
             "relationship_type": "REFERENCED_TICKET",
             "event_id": "GITHUB-003",
             "timestamp": "2023-05-07T10:10:00Z",
             "source": "github",
             "evidence": "Update service account permissions for GCP storage access"
+        },
+        {
+            "source_entity_id": "TICKET:NCLOUD-101",
+            "target_entity_id": "PERSON:priya_shah",
+            "relationship_id": "REL-015",
+            "relationship_type": "ASSIGNED_TO",
+            "event_id": "JIRA-002",
+            "timestamp": "2023-05-02T09:00:00Z",
+            "source": "jira",
+            "evidence": "Prepare GCP infrastructure: Configure the GCP network, storage resources, and infrastructure required for the backend migration."
         },
         {
             "source_entity_id": "PERSON:arjun_mehta",
             "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-016",
+            "relationship_id": "REL-027",
             "relationship_type": "PARTICIPATED_IN",
             "event_id": "JIRA-003",
             "timestamp": "2023-05-04T09:30:00Z",
@@ -383,7 +533,7 @@
         {
             "source_entity_id": "PERSON:arjun_mehta",
             "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-020",
+            "relationship_id": "REL-035",
             "relationship_type": "PARTICIPATED_IN",
             "event_id": "SLACK-003",
             "timestamp": "2023-05-04T11:15:00Z",
@@ -393,7 +543,7 @@
         {
             "source_entity_id": "PERSON:arjun_mehta",
             "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-022",
+            "relationship_id": "REL-041",
             "relationship_type": "PARTICIPATED_IN",
             "event_id": "GITHUB-002",
             "timestamp": "2023-05-05T13:20:00Z",
@@ -403,7 +553,7 @@
         {
             "source_entity_id": "PERSON:arjun_mehta",
             "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-038",
+            "relationship_id": "REL-067",
             "relationship_type": "PARTICIPATED_IN",
             "event_id": "SLACK-005",
             "timestamp": "2023-05-08T16:00:00Z",
@@ -413,7 +563,7 @@
         {
             "source_entity_id": "PERSON:arjun_mehta",
             "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-041",
+            "relationship_id": "REL-072",
             "relationship_type": "PARTICIPATED_IN",
             "event_id": "GITHUB-004",
             "timestamp": "2023-05-09T15:30:00Z",
@@ -423,7 +573,7 @@
         {
             "source_entity_id": "PERSON:arjun_mehta",
             "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-044",
+            "relationship_id": "REL-076",
             "relationship_type": "PARTICIPATED_IN",
             "event_id": "JIRA-006",
             "timestamp": "2023-05-10T10:30:00Z",
@@ -433,7 +583,7 @@
         {
             "source_entity_id": "PERSON:arjun_mehta",
             "target_entity_id": "TICKET:NCLOUD-102",
-            "relationship_id": "REL-017",
+            "relationship_id": "REL-028",
             "relationship_type": "REFERENCED_TICKET",
             "event_id": "JIRA-003",
             "timestamp": "2023-05-04T09:30:00Z",
@@ -443,17 +593,7 @@
         {
             "source_entity_id": "PERSON:arjun_mehta",
             "target_entity_id": "TICKET:NCLOUD-102",
-            "relationship_id": "REL-019",
-            "relationship_type": "ASSIGNED_TO",
-            "event_id": "JIRA-003",
-            "timestamp": "2023-05-04T09:30:00Z",
-            "source": "jira",
-            "evidence": "Migrate backend storage integration: Replace the existing AWS S3 integration with Google Cloud Storage in the backend application."
-        },
-        {
-            "source_entity_id": "PERSON:arjun_mehta",
-            "target_entity_id": "TICKET:NCLOUD-102",
-            "relationship_id": "REL-021",
+            "relationship_id": "REL-036",
             "relationship_type": "REFERENCED_TICKET",
             "event_id": "SLACK-003",
             "timestamp": "2023-05-04T11:15:00Z",
@@ -463,7 +603,7 @@
         {
             "source_entity_id": "PERSON:arjun_mehta",
             "target_entity_id": "TICKET:NCLOUD-102",
-            "relationship_id": "REL-023",
+            "relationship_id": "REL-042",
             "relationship_type": "REFERENCED_TICKET",
             "event_id": "GITHUB-002",
             "timestamp": "2023-05-05T13:20:00Z",
@@ -472,9 +612,119 @@
         },
         {
             "source_entity_id": "PERSON:arjun_mehta",
-            "target_entity_id": "REPO:nexacloud-backend",
-            "relationship_id": "REL-024",
-            "relationship_type": "COMMITTED_TO",
+            "target_entity_id": "TECH:aws",
+            "relationship_id": "REL-031",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "JIRA-003",
+            "timestamp": "2023-05-04T09:30:00Z",
+            "source": "jira",
+            "evidence": "Migrate backend storage integration: Replace the existing AWS S3 integration with Google Cloud Storage in the backend application."
+        },
+        {
+            "source_entity_id": "PERSON:arjun_mehta",
+            "target_entity_id": "TECH:aws",
+            "relationship_id": "REL-037",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "SLACK-003",
+            "timestamp": "2023-05-04T11:15:00Z",
+            "source": "slack",
+            "evidence": "I am updating the backend configuration to support Google Cloud Storage instead of the existing AWS S3 integration."
+        },
+        {
+            "source_entity_id": "PERSON:arjun_mehta",
+            "target_entity_id": "TECH:aws",
+            "relationship_id": "REL-044",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "GITHUB-002",
+            "timestamp": "2023-05-05T13:20:00Z",
+            "source": "github",
+            "evidence": "Replace AWS S3 storage integration with GCP Cloud Storage"
+        },
+        {
+            "source_entity_id": "PERSON:arjun_mehta",
+            "target_entity_id": "TECH:backend",
+            "relationship_id": "REL-032",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "JIRA-003",
+            "timestamp": "2023-05-04T09:30:00Z",
+            "source": "jira",
+            "evidence": "Migrate backend storage integration: Replace the existing AWS S3 integration with Google Cloud Storage in the backend application."
+        },
+        {
+            "source_entity_id": "PERSON:arjun_mehta",
+            "target_entity_id": "TECH:backend",
+            "relationship_id": "REL-038",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "SLACK-003",
+            "timestamp": "2023-05-04T11:15:00Z",
+            "source": "slack",
+            "evidence": "I am updating the backend configuration to support Google Cloud Storage instead of the existing AWS S3 integration."
+        },
+        {
+            "source_entity_id": "PERSON:arjun_mehta",
+            "target_entity_id": "TECH:backend",
+            "relationship_id": "REL-070",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "SLACK-005",
+            "timestamp": "2023-05-08T16:00:00Z",
+            "source": "slack",
+            "evidence": "The storage permission issue has been resolved with Priya's updated service account configuration. The backend integration is ready for staging tests."
+        },
+        {
+            "source_entity_id": "PERSON:arjun_mehta",
+            "target_entity_id": "TECH:backend",
+            "relationship_id": "REL-075",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "GITHUB-004",
+            "timestamp": "2023-05-09T15:30:00Z",
+            "source": "github",
+            "evidence": "Add backend retry handling for cloud storage operations"
+        },
+        {
+            "source_entity_id": "PERSON:arjun_mehta",
+            "target_entity_id": "TECH:google_cloud_storage",
+            "relationship_id": "REL-033",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "JIRA-003",
+            "timestamp": "2023-05-04T09:30:00Z",
+            "source": "jira",
+            "evidence": "Migrate backend storage integration: Replace the existing AWS S3 integration with Google Cloud Storage in the backend application."
+        },
+        {
+            "source_entity_id": "PERSON:arjun_mehta",
+            "target_entity_id": "TECH:google_cloud_storage",
+            "relationship_id": "REL-039",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "SLACK-003",
+            "timestamp": "2023-05-04T11:15:00Z",
+            "source": "slack",
+            "evidence": "I am updating the backend configuration to support Google Cloud Storage instead of the existing AWS S3 integration."
+        },
+        {
+            "source_entity_id": "PERSON:arjun_mehta",
+            "target_entity_id": "TECH:s3",
+            "relationship_id": "REL-034",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "JIRA-003",
+            "timestamp": "2023-05-04T09:30:00Z",
+            "source": "jira",
+            "evidence": "Migrate backend storage integration: Replace the existing AWS S3 integration with Google Cloud Storage in the backend application."
+        },
+        {
+            "source_entity_id": "PERSON:arjun_mehta",
+            "target_entity_id": "TECH:s3",
+            "relationship_id": "REL-040",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "SLACK-003",
+            "timestamp": "2023-05-04T11:15:00Z",
+            "source": "slack",
+            "evidence": "I am updating the backend configuration to support Google Cloud Storage instead of the existing AWS S3 integration."
+        },
+        {
+            "source_entity_id": "PERSON:arjun_mehta",
+            "target_entity_id": "TECH:s3",
+            "relationship_id": "REL-046",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
             "event_id": "GITHUB-002",
             "timestamp": "2023-05-05T13:20:00Z",
             "source": "github",
@@ -485,6 +735,16 @@
             "target_entity_id": "REPO:nexacloud-backend",
             "relationship_id": "REL-043",
             "relationship_type": "COMMITTED_TO",
+            "event_id": "GITHUB-002",
+            "timestamp": "2023-05-05T13:20:00Z",
+            "source": "github",
+            "evidence": "Replace AWS S3 storage integration with GCP Cloud Storage"
+        },
+        {
+            "source_entity_id": "PERSON:arjun_mehta",
+            "target_entity_id": "REPO:nexacloud-backend",
+            "relationship_id": "REL-074",
+            "relationship_type": "COMMITTED_TO",
             "event_id": "GITHUB-004",
             "timestamp": "2023-05-09T15:30:00Z",
             "source": "github",
@@ -492,8 +752,18 @@
         },
         {
             "source_entity_id": "PERSON:arjun_mehta",
+            "target_entity_id": "TECH:gcp",
+            "relationship_id": "REL-045",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "GITHUB-002",
+            "timestamp": "2023-05-05T13:20:00Z",
+            "source": "github",
+            "evidence": "Replace AWS S3 storage integration with GCP Cloud Storage"
+        },
+        {
+            "source_entity_id": "PERSON:arjun_mehta",
             "target_entity_id": "TICKET:NCLOUD-103",
-            "relationship_id": "REL-039",
+            "relationship_id": "REL-068",
             "relationship_type": "REFERENCED_TICKET",
             "event_id": "SLACK-005",
             "timestamp": "2023-05-08T16:00:00Z",
@@ -503,7 +773,7 @@
         {
             "source_entity_id": "PERSON:arjun_mehta",
             "target_entity_id": "TICKET:NCLOUD-104",
-            "relationship_id": "REL-040",
+            "relationship_id": "REL-069",
             "relationship_type": "REFERENCED_TICKET",
             "event_id": "SLACK-005",
             "timestamp": "2023-05-08T16:00:00Z",
@@ -512,8 +782,28 @@
         },
         {
             "source_entity_id": "PERSON:arjun_mehta",
+            "target_entity_id": "TECH:staging",
+            "relationship_id": "REL-071",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "SLACK-005",
+            "timestamp": "2023-05-08T16:00:00Z",
+            "source": "slack",
+            "evidence": "The storage permission issue has been resolved with Priya's updated service account configuration. The backend integration is ready for staging tests."
+        },
+        {
+            "source_entity_id": "PERSON:arjun_mehta",
+            "target_entity_id": "TECH:staging",
+            "relationship_id": "REL-080",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "JIRA-006",
+            "timestamp": "2023-05-10T10:30:00Z",
+            "source": "jira",
+            "evidence": "Fix cloud storage retry handling: Investigate and fix the retry-related issue discovered during staging tests."
+        },
+        {
+            "source_entity_id": "PERSON:arjun_mehta",
             "target_entity_id": "TICKET:NCLOUD-105",
-            "relationship_id": "REL-042",
+            "relationship_id": "REL-073",
             "relationship_type": "REFERENCED_TICKET",
             "event_id": "GITHUB-004",
             "timestamp": "2023-05-09T15:30:00Z",
@@ -523,7 +813,7 @@
         {
             "source_entity_id": "PERSON:arjun_mehta",
             "target_entity_id": "TICKET:NCLOUD-105",
-            "relationship_id": "REL-045",
+            "relationship_id": "REL-077",
             "relationship_type": "REFERENCED_TICKET",
             "event_id": "JIRA-006",
             "timestamp": "2023-05-10T10:30:00Z",
@@ -531,19 +821,29 @@
             "evidence": "Fix cloud storage retry handling: Investigate and fix the retry-related issue discovered during staging tests."
         },
         {
-            "source_entity_id": "PERSON:arjun_mehta",
-            "target_entity_id": "TICKET:NCLOUD-105",
-            "relationship_id": "REL-047",
+            "source_entity_id": "TICKET:NCLOUD-102",
+            "target_entity_id": "PERSON:arjun_mehta",
+            "relationship_id": "REL-030",
             "relationship_type": "ASSIGNED_TO",
-            "event_id": "JIRA-006",
-            "timestamp": "2023-05-10T10:30:00Z",
+            "event_id": "JIRA-003",
+            "timestamp": "2023-05-04T09:30:00Z",
             "source": "jira",
-            "evidence": "Fix cloud storage retry handling: Investigate and fix the retry-related issue discovered during staging tests."
+            "evidence": "Migrate backend storage integration: Replace the existing AWS S3 integration with Google Cloud Storage in the backend application."
+        },
+        {
+            "source_entity_id": "TICKET:NCLOUD-103",
+            "target_entity_id": "PERSON:priya_shah",
+            "relationship_id": "REL-050",
+            "relationship_type": "ASSIGNED_TO",
+            "event_id": "JIRA-004",
+            "timestamp": "2023-05-06T10:00:00Z",
+            "source": "jira",
+            "evidence": "Fix GCP service account permissions: Resolve the permission issue preventing the backend application from accessing the GCP storage bucket."
         },
         {
             "source_entity_id": "PERSON:rohan_desai",
             "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-034",
+            "relationship_id": "REL-061",
             "relationship_type": "PARTICIPATED_IN",
             "event_id": "JIRA-005",
             "timestamp": "2023-05-08T09:15:00Z",
@@ -553,7 +853,7 @@
         {
             "source_entity_id": "PERSON:rohan_desai",
             "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-048",
+            "relationship_id": "REL-081",
             "relationship_type": "PARTICIPATED_IN",
             "event_id": "SLACK-006",
             "timestamp": "2023-05-10T12:00:00Z",
@@ -563,7 +863,7 @@
         {
             "source_entity_id": "PERSON:rohan_desai",
             "target_entity_id": "PROJECT:aws-to-gcp_migration",
-            "relationship_id": "REL-050",
+            "relationship_id": "REL-084",
             "relationship_type": "PARTICIPATED_IN",
             "event_id": "GITHUB-005",
             "timestamp": "2023-05-11T11:00:00Z",
@@ -573,7 +873,7 @@
         {
             "source_entity_id": "PERSON:rohan_desai",
             "target_entity_id": "TICKET:NCLOUD-104",
-            "relationship_id": "REL-035",
+            "relationship_id": "REL-062",
             "relationship_type": "REFERENCED_TICKET",
             "event_id": "JIRA-005",
             "timestamp": "2023-05-08T09:15:00Z",
@@ -583,17 +883,7 @@
         {
             "source_entity_id": "PERSON:rohan_desai",
             "target_entity_id": "TICKET:NCLOUD-104",
-            "relationship_id": "REL-037",
-            "relationship_type": "ASSIGNED_TO",
-            "event_id": "JIRA-005",
-            "timestamp": "2023-05-08T09:15:00Z",
-            "source": "jira",
-            "evidence": "Test GCP storage integration: Verify storage upload and download functionality in the staging environment."
-        },
-        {
-            "source_entity_id": "PERSON:rohan_desai",
-            "target_entity_id": "TICKET:NCLOUD-104",
-            "relationship_id": "REL-051",
+            "relationship_id": "REL-085",
             "relationship_type": "REFERENCED_TICKET",
             "event_id": "GITHUB-005",
             "timestamp": "2023-05-11T11:00:00Z",
@@ -602,8 +892,48 @@
         },
         {
             "source_entity_id": "PERSON:rohan_desai",
+            "target_entity_id": "TECH:gcp",
+            "relationship_id": "REL-065",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "JIRA-005",
+            "timestamp": "2023-05-08T09:15:00Z",
+            "source": "jira",
+            "evidence": "Test GCP storage integration: Verify storage upload and download functionality in the staging environment."
+        },
+        {
+            "source_entity_id": "PERSON:rohan_desai",
+            "target_entity_id": "TECH:gcp",
+            "relationship_id": "REL-087",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "GITHUB-005",
+            "timestamp": "2023-05-11T11:00:00Z",
+            "source": "github",
+            "evidence": "Add automated tests for GCP storage upload and download"
+        },
+        {
+            "source_entity_id": "PERSON:rohan_desai",
+            "target_entity_id": "TECH:staging",
+            "relationship_id": "REL-066",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "JIRA-005",
+            "timestamp": "2023-05-08T09:15:00Z",
+            "source": "jira",
+            "evidence": "Test GCP storage integration: Verify storage upload and download functionality in the staging environment."
+        },
+        {
+            "source_entity_id": "PERSON:rohan_desai",
+            "target_entity_id": "TECH:staging",
+            "relationship_id": "REL-083",
+            "relationship_type": "MENTIONED_TECHNOLOGY",
+            "event_id": "SLACK-006",
+            "timestamp": "2023-05-10T12:00:00Z",
+            "source": "slack",
+            "evidence": "Initial staging tests are complete. Storage uploads and downloads are working. I found one retry-related issue that needs to be fixed before final approval."
+        },
+        {
+            "source_entity_id": "PERSON:rohan_desai",
             "target_entity_id": "TICKET:NCLOUD-105",
-            "relationship_id": "REL-049",
+            "relationship_id": "REL-082",
             "relationship_type": "REFERENCED_TICKET",
             "event_id": "SLACK-006",
             "timestamp": "2023-05-10T12:00:00Z",
@@ -613,12 +943,32 @@
         {
             "source_entity_id": "PERSON:rohan_desai",
             "target_entity_id": "REPO:nexacloud-backend",
-            "relationship_id": "REL-052",
+            "relationship_id": "REL-086",
             "relationship_type": "COMMITTED_TO",
             "event_id": "GITHUB-005",
             "timestamp": "2023-05-11T11:00:00Z",
             "source": "github",
             "evidence": "Add automated tests for GCP storage upload and download"
+        },
+        {
+            "source_entity_id": "TICKET:NCLOUD-104",
+            "target_entity_id": "PERSON:rohan_desai",
+            "relationship_id": "REL-064",
+            "relationship_type": "ASSIGNED_TO",
+            "event_id": "JIRA-005",
+            "timestamp": "2023-05-08T09:15:00Z",
+            "source": "jira",
+            "evidence": "Test GCP storage integration: Verify storage upload and download functionality in the staging environment."
+        },
+        {
+            "source_entity_id": "TICKET:NCLOUD-105",
+            "target_entity_id": "PERSON:arjun_mehta",
+            "relationship_id": "REL-079",
+            "relationship_type": "ASSIGNED_TO",
+            "event_id": "JIRA-006",
+            "timestamp": "2023-05-10T10:30:00Z",
+            "source": "jira",
+            "evidence": "Fix cloud storage retry handling: Investigate and fix the retry-related issue discovered during staging tests."
         }
     ]
 }
