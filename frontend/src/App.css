@@ -1027,3 +1027,81 @@ footer {
     padding: 12px;
   }
 }
+
+/* =================================
+   DAY 7 - CHAT UI IMPROVEMENTS
+================================= */
+
+/* Better message readability */
+.message {
+  line-height: 1.7;
+  transition: border-color 0.2s ease,
+              transform 0.2s ease;
+}
+
+.message strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+}
+
+.message p {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* Assistant message appearance */
+.message.assistant {
+  border-left: 3px solid #818cf8;
+}
+
+/* User message appearance */
+.message.user {
+  border-right: 3px solid #a5b4fc;
+}
+
+/* Better citation cards */
+.sources {
+  margin-top: 20px;
+  padding-top: 15px;
+}
+
+.source-item {
+  border: 1px solid #334155;
+  transition: background 0.2s ease,
+              border-color 0.2s ease,
+              transform 0.2s ease;
+}
+
+.source-item:hover {
+  background: #1e293b;
+  border-color: #818cf8;
+  transform: translateY(-2px);
+}
+
+/* Keyboard accessibility */
+.source-item:focus-visible {
+  outline: 2px solid #a5b4fc;
+  outline-offset: 3px;
+}
+
+/* Better loading appearance */
+.message.assistant:has(.spinner) {
+  border-left-color: #6366f1;
+}
+
+/* Mobile spacing */
+@media (max-width: 480px) {
+  .message {
+    line-height: 1.6;
+  }
+
+  .message strong {
+    font-size: 13px;
+  }
+
+  .sources {
+    margin-top: 15px;
+  }
+}
