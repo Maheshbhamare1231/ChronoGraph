@@ -148,13 +148,26 @@ function App() {
     }
   };
 
-  // Start new chat
+  // Start new chat with confirmation
   const clearChat = () => {
+    if (messages.length === 0) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Are you sure you want to start a new chat? Your current conversation will be cleared."
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
     setMessages([]);
     setQuestion("");
     setError("");
     setSidebarOpen(false);
   };
+
 
   // Source icon
   const getSourceIcon = (platform) => {
@@ -332,18 +345,43 @@ function App() {
 
         {/* CHAT AREA */}
         <section className="chat-area">
+{messages.length === 0 && !loading && (
+  <div className="message assistant welcome-chat">
+    <strong>◈ ChronoGraph AI</strong>
 
-          {messages.length === 0 && !loading && (
-            <div className="message assistant">
-              <strong>◈ ChronoGraph AI</strong>
+    <p>
+      Hello! Welcome to ChronoGraph.
+      Ask me anything about your organization,
+      projects, discussions and development history.
+    </p>
 
-              <p>
-                Hello! Welcome to ChronoGraph.
-                Ask me anything about your organization,
-                projects, discussions and development history.
-              </p>
-            </div>
-          )}
+    <div className="suggested-questions">
+      <span>Try asking:</span>
+
+      <button
+        type="button"
+        onClick={() => setQuestion("What did we build on Day 7?")}
+      >
+        What did we build on Day 7?
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setQuestion("Show me the latest GitHub commits")}
+      >
+        Show latest GitHub commits
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setQuestion("Explain the ChronoGraph project")}
+      >
+        Explain the ChronoGraph project
+      </button>
+    </div>
+  </div>
+)}
+
 
           {/* CHAT MESSAGES */}
           {messages.map((message, index) => (
