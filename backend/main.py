@@ -2,18 +2,24 @@
 import os
 import requests
 
+from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from backend.retrieval.graph_retriever import retrieve_graph_events
+from backend.generation.answer_generator import generate_answer
+
+
 # =====================================
 # LOAD ENVIRONMENT VARIABLES
 # =====================================
 
-load_dotenv()
+load_dotenv(dotenv_path=Path(__file__).resolve().parent / ".env")
 
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
+
 
 # =====================================
 # CHRONOGRAPH FASTAPI APPLICATION
@@ -24,6 +30,7 @@ app = FastAPI(
     description="Temporal GraphRAG for Enterprise Forensics",
     version="1.0.0"
 )
+
 
 # =====================================
 # CORS CONFIGURATION
@@ -40,6 +47,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 # =====================================
 # HOME ENDPOINT
 # =====================================
@@ -52,6 +60,7 @@ def home():
         "status": "Running"
     }
 
+
 # =====================================
 # HEALTH CHECK
 # =====================================
@@ -62,6 +71,7 @@ def health_check():
         "status": "healthy",
         "project": "ChronoGraph"
     }
+
 
 # =====================================
 # API STATUS
@@ -76,8 +86,11 @@ def api_status():
             "github": "Configured" if GITHUB_TOKEN else "Public API only",
             "slack": "Not connected",
             "jira": "Not connected"
-        }
+        },
+        "retrieval": "GraphRAG enabled",
+        "answer_generation": "Evidence-based"
     }
+
 
 # =====================================
 # CHAT REQUEST MODEL
@@ -86,43 +99,68 @@ def api_status():
 class ChatRequest(BaseModel):
     question: str
 
+
 # =====================================
-# CHAT ENDPOINT
+# CHAT ENDPOINT - REAL GRAPHRAG
 # =====================================
 
 @app.post("/api/chat")
 def chat(request: ChatRequest):
+
     question = request.question.strip()
 
     if not question:
         return {
+            "question": question,
             "answer": "Please enter a question.",
-            "sources": []
+            "sources": [],
+            "total_evidence": 0,
+            "confidence": "LOW"
         }
 
-    return {
-        "answer": (
-            "The team started the ChronoGraph project "
-            "to build an organizational history assistant."
-        ),
-        "sources": [
-            {
-                "platform": "GitHub",
-                "title": "Project Initialization",
-                "date": "Dec 10, 2026"
-            },
-            {
-                "platform": "Slack",
-                "title": "ChronoGraph Discussion",
-                "date": "Dec 12, 2026"
-            },
-            {
-                "platform": "Jira",
-                "title": "Frontend Development Task",
-                "date": "Dec 14, 2026"
+    try:
+
+        # STEP 1: Retrieve historical events using GraphRAG.
+        retrieval_result = retrieve_graph_events(
+            question=question,
+            top_k=5,
+            max_hops=2
+        )
+
+        # STEP 2: Generate an evidence-based answer.
+        answer_result = generate_answer(
+            question=question,
+            retrieval_result=retrieval_result
+        )
+
+        # STEP 3: Return answer, sources and retrieval metadata.
+        return {
+            "question": question,
+            "answer": answer_result["answer"],
+            "sources": answer_result["sources"],
+            "total_evidence": answer_result["total_evidence"],
+            "confidence": answer_result["confidence"],
+            "retrieval": {
+                "type": retrieval_result.get("retrieval_type"),
+                "total_matches": retrieval_result.get("total_matches", 0),
+                "returned_results": retrieval_result.get("returned_results", 0),
+                "query_entities": retrieval_result.get("query_entities", []),
+                "graph_expansion": retrieval_result.get("graph_expansion", {})
             }
-        ]
-    }
+        }
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"ChronoGraph retrieval failed: {str(error)}"
+        )
+
 
 # =====================================
 # GITHUB REPOSITORY ENDPOINT
@@ -189,6 +227,7 @@ def get_github_repositories():
             detail=f"GitHub connection failed: {str(error)}"
         )
 
+
 # =====================================
 # GITHUB COMMIT HISTORY ENDPOINT
 # =====================================
@@ -242,12 +281,8 @@ def get_github_commits():
                 {
                     "sha": commit["sha"],
                     "message": commit["commit"]["message"],
-                    "author": (
-                        commit["commit"]["author"]["name"]
-                    ),
-                    "date": (
-                        commit["commit"]["author"]["date"]
-                    ),
+                    "author": commit["commit"]["author"]["name"],
+                    "date": commit["commit"]["author"]["date"],
                     "url": commit["html_url"]
                 }
                 for commit in commits

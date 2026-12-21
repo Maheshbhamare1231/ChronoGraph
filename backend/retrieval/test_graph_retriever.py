@@ -1,78 +1,67 @@
 
+import unittest
+
 from backend.retrieval.graph_retriever import retrieve_graph_events
 
 
-def test_graph_retrieval_basic():
-    result = retrieve_graph_events(
-        "Priya GCP infrastructure",
-        top_k=10
-    )
+class TestGraphRetriever(unittest.TestCase):
 
-    assert result["retrieval_type"] == "KEYWORD_PLUS_GRAPH_EXPANSION"
-    assert result["total_matches"] > 0
-    assert len(result["results"]) <= 10
+    def test_graph_retrieval_basic(self):
+        result = retrieve_graph_events(
+            "Priya GCP infrastructure",
+            top_k=10
+        )
 
+        self.assertEqual(
+            result["retrieval_type"],
+            "KEYWORD_PLUS_GRAPH_EXPANSION"
+        )
+        self.assertGreater(result["total_matches"], 0)
+        self.assertLessEqual(len(result["results"]), 10)
 
-def test_graph_expansion_discovers_events():
-    result = retrieve_graph_events(
-        "Priya GCP infrastructure",
-        top_k=20
-    )
+    def test_graph_expansion_discovers_events(self):
+        result = retrieve_graph_events(
+            "Priya GCP infrastructure",
+            top_k=20
+        )
 
-    graph_only = [
-        event for event in result["results"]
-        if event["retrieval_origin"] == "GRAPH_EXPANDED"
-    ]
+        graph_only = [
+            event for event in result["results"]
+            if event["retrieval_origin"] == "GRAPH_EXPANDED"
+        ]
 
-    assert len(graph_only) > 0
+        self.assertGreater(len(graph_only), 0)
 
+    def test_graph_date_and_source_filters(self):
+        result = retrieve_graph_events(
+            "Priya GCP infrastructure",
+            start_date="2023-05-01",
+            end_date="2023-05-03",
+            source="slack",
+            top_k=20
+        )
 
-def test_graph_date_and_source_filters():
-    result = retrieve_graph_events(
-        "Priya GCP infrastructure",
-        start_date="2023-05-01",
-        end_date="2023-05-03",
-        source="slack",
-        top_k=20
-    )
+        for event in result["results"]:
+            self.assertEqual(event["source"], "slack")
+            self.assertTrue(
+                "2023-05-01" <= event["timestamp"][:10] <= "2023-05-03"
+            )
 
-    for event in result["results"]:
-        assert event["source"] == "slack"
-        assert "2023-05-01" <= event["timestamp"][:10] <= "2023-05-03"
+    def test_graph_expansion_statistics(self):
+        result = retrieve_graph_events(
+            "Priya GCP infrastructure",
+            top_k=20
+        )
 
+        stats = result["graph_expansion"]
 
-def test_graph_expansion_statistics():
-    result = retrieve_graph_events(
-        "Priya GCP infrastructure",
-        top_k=20
-    )
+        self.assertGreater(stats["discovered_entities"], 0)
+        self.assertGreater(stats["candidate_events"], 0)
 
-    stats = result["graph_expansion"]
-
-    assert stats["discovered_entities"] > 0
-    assert stats["candidate_events"] > 0
-
-
-def test_invalid_empty_question():
-    try:
-        retrieve_graph_events("")
-    except ValueError:
-        return
-
-    raise AssertionError("Empty question should raise ValueError")
+    def test_invalid_empty_question(self):
+        with self.assertRaises(ValueError):
+            retrieve_graph_events("")
 
 
 if __name__ == "__main__":
-    tests = [
-        test_graph_retrieval_basic,
-        test_graph_expansion_discovers_events,
-        test_graph_date_and_source_filters,
-        test_graph_expansion_statistics,
-        test_invalid_empty_question,
-    ]
-
-    for test in tests:
-        test()
-        print(f"PASSED: {test.__name__}")
-
-    print("\nALL GRAPH RETRIEVAL TESTS PASSED!")
+    unittest.main()
