@@ -88,7 +88,7 @@ def api_status():
             "jira": "Not connected"
         },
         "retrieval": "GraphRAG enabled",
-        "answer_generation": "Evidence-based"
+        "answer_generation": "Gemini AI with deterministic fallback"
     }
 
 
@@ -115,7 +115,8 @@ def chat(request: ChatRequest):
             "answer": "Please enter a question.",
             "sources": [],
             "total_evidence": 0,
-            "confidence": "LOW"
+            "confidence": "LOW",
+            "generation_method": "none"
         }
 
     try:
@@ -140,6 +141,7 @@ def chat(request: ChatRequest):
             "sources": answer_result["sources"],
             "total_evidence": answer_result["total_evidence"],
             "confidence": answer_result["confidence"],
+            "generation_method": answer_result["generation_method"],
             "retrieval": {
                 "type": retrieval_result.get("retrieval_type"),
                 "total_matches": retrieval_result.get("total_matches", 0),
