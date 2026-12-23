@@ -7,7 +7,21 @@ const API_URL = "http://127.0.0.1:8000";
 function App() {
   // Chat states
   const [question, setQuestion] = useState("");
-  const [messages, setMessages] = useState([]);
+
+  // Load previously saved chat messages
+  const [messages, setMessages] = useState(() => {
+    try {
+      const savedMessages = localStorage.getItem(
+        "chronograph_messages"
+      );
+
+      return savedMessages ? JSON.parse(savedMessages) : [];
+    } catch (error) {
+      console.error("Unable to load saved chat:", error);
+      return [];
+    }
+  });
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -21,6 +35,22 @@ function App() {
 
   // Sidebar
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Save chat messages whenever they change
+  useEffect(() => {
+    try {
+      if (messages.length === 0) {
+        localStorage.removeItem("chronograph_messages");
+      } else {
+        localStorage.setItem(
+          "chronograph_messages",
+          JSON.stringify(messages)
+        );
+      }
+    } catch (error) {
+      console.error("Unable to save chat messages:", error);
+    }
+  }, [messages]);
 
   // Check backend connection
   useEffect(() => {
@@ -167,7 +197,6 @@ function App() {
     setError("");
     setSidebarOpen(false);
   };
-
 
   // Source icon
   const getSourceIcon = (platform) => {
@@ -345,43 +374,43 @@ function App() {
 
         {/* CHAT AREA */}
         <section className="chat-area">
-{messages.length === 0 && !loading && (
-  <div className="message assistant welcome-chat">
-    <strong>◈ ChronoGraph AI</strong>
 
-    <p>
-      Hello! Welcome to ChronoGraph.
-      Ask me anything about your organization,
-      projects, discussions and development history.
-    </p>
+          {messages.length === 0 && !loading && (
+            <div className="message assistant welcome-chat">
+              <strong>◈ ChronoGraph AI</strong>
 
-    <div className="suggested-questions">
-      <span>Try asking:</span>
+              <p>
+                Hello! Welcome to ChronoGraph.
+                Ask me anything about your organization,
+                projects, discussions and development history.
+              </p>
 
-      <button
-        type="button"
-        onClick={() => setQuestion("What did we build on Day 7?")}
-      >
-        What did we build on Day 7?
-      </button>
+              <div className="suggested-questions">
+                <span>Try asking:</span>
 
-      <button
-        type="button"
-        onClick={() => setQuestion("Show me the latest GitHub commits")}
-      >
-        Show latest GitHub commits
-      </button>
+                <button
+                  type="button"
+                  onClick={() => setQuestion("What did we build on Day 7?")}
+                >
+                  What did we build on Day 7?
+                </button>
 
-      <button
-        type="button"
-        onClick={() => setQuestion("Explain the ChronoGraph project")}
-      >
-        Explain the ChronoGraph project
-      </button>
-    </div>
-  </div>
-)}
+                <button
+                  type="button"
+                  onClick={() => setQuestion("Show me the latest GitHub commits")}
+                >
+                  Show latest GitHub commits
+                </button>
 
+                <button
+                  type="button"
+                  onClick={() => setQuestion("Explain the ChronoGraph project")}
+                >
+                  Explain the ChronoGraph project
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* CHAT MESSAGES */}
           {messages.map((message, index) => (
