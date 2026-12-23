@@ -1,4 +1,3 @@
-
 import json
 from pathlib import Path
 from collections import defaultdict, deque
@@ -315,8 +314,6 @@ def calculate_graph_score(
     graph_score = total_score / len(query_entity_ids)
 
     return graph_score, sorted(matched_entity_ids)
-
-
 # --------------------------------------------------
 # 8. GRAPH-BASED RETRIEVAL
 # --------------------------------------------------
@@ -327,7 +324,8 @@ def retrieve_graph_events(
     end_date=None,
     source=None,
     top_k=5,
-    max_hops=2
+    max_hops=2,
+    sort_by="relevance"
 ):
     """
     Retrieve historical events using keyword search
@@ -341,6 +339,11 @@ def retrieve_graph_events(
     ):
         raise ValueError(
             "max_hops must be a non-negative integer."
+        )
+
+    if sort_by not in ("relevance", "chronological"):
+        raise ValueError(
+            "sort_by must be 'relevance' or 'chronological'."
         )
 
     # Step 1: Validate question and filters through keyword retrieval.
@@ -543,14 +546,20 @@ def retrieve_graph_events(
 
         enriched_results.append(enriched_event)
 
-    # Step 10: Sort by combined score, then timestamp.
-    enriched_results.sort(
-        key=lambda event: (
-            event["relevance_score"],
-            event["timestamp"]
-        ),
-        reverse=True
-    )
+    # Step 10: Sort results using the requested ordering.
+    if sort_by == "chronological":
+        enriched_results.sort(
+            key=lambda event: parse_date(event["timestamp"])
+        )
+    else:
+        # Default: highest combined relevance score first.
+        enriched_results.sort(
+            key=lambda event: (
+                event["relevance_score"],
+                event["timestamp"]
+            ),
+            reverse=True
+        )
 
     # Step 11: Apply result limit.
     final_results = enriched_results[:top_k]
@@ -579,8 +588,7 @@ def retrieve_graph_events(
         "results": final_results
     }
 
-
-# --------------------------------------------------
+    # --------------------------------------------------
 # 9. TEST EXECUTION
 # --------------------------------------------------
 

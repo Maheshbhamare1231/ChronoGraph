@@ -98,6 +98,10 @@ def api_status():
 
 class ChatRequest(BaseModel):
     question: str
+    start_date: str | None = None
+    end_date: str | None = None
+    source: str | None = None
+    sort_by: str = "relevance"
 
 
 # =====================================
@@ -124,8 +128,12 @@ def chat(request: ChatRequest):
         # STEP 1: Retrieve historical events using GraphRAG.
         retrieval_result = retrieve_graph_events(
             question=question,
+            start_date=request.start_date,
+            end_date=request.end_date,
+            source=request.source,
             top_k=5,
-            max_hops=2
+            max_hops=2,
+            sort_by=request.sort_by
         )
 
         # STEP 2: Generate an evidence-based answer.

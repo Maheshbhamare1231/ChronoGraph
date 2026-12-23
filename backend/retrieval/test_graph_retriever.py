@@ -6,6 +6,20 @@ from backend.retrieval.graph_retriever import retrieve_graph_events
 
 class TestGraphRetriever(unittest.TestCase):
 
+    def test_chronological_sorting(self):
+        result = retrieve_graph_events(
+            "Priya GCP infrastructure",
+            top_k=20,
+            sort_by="chronological"
+        )
+
+        timestamps = [
+            event["timestamp"]
+            for event in result["results"]
+        ]
+
+        self.assertEqual(timestamps, sorted(timestamps))
+
     def test_graph_retrieval_basic(self):
         result = retrieve_graph_events(
             "Priya GCP infrastructure",
@@ -57,6 +71,20 @@ class TestGraphRetriever(unittest.TestCase):
 
         self.assertGreater(stats["discovered_entities"], 0)
         self.assertGreater(stats["candidate_events"], 0)
+
+    def test_invalid_max_hops(self):
+        with self.assertRaises(ValueError):
+            retrieve_graph_events(
+                "Priya GCP",
+                max_hops=-1
+            )
+
+    def test_invalid_sort_by(self):
+        with self.assertRaises(ValueError):
+            retrieve_graph_events(
+                "Priya GCP",
+                sort_by="invalid"
+            )
 
     def test_invalid_empty_question(self):
         with self.assertRaises(ValueError):
