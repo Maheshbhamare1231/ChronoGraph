@@ -1162,3 +1162,60 @@ footer {
     text-align: left;
   }
 }
+/* DAY 10 - SAVED CHAT HISTORY */
+
+.chat-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.chat-history-empty {
+  color: #94a3b8;
+  font-size: 12px;
+  padding: 8px 4px;
+}
+
+.saved-chat-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+}
+
+.saved-chat-item:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.saved-chat-item.active-chat {
+  background: rgba(59, 130, 246, 0.18);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+.saved-chat-title {
+  color: #e5e7eb;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.delete-chat {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.delete-chat:hover {
+  color: #ef4444;
+}

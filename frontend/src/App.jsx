@@ -8,19 +8,54 @@ function App() {
   // Chat states
   const [question, setQuestion] = useState("");
 
-  // Load previously saved chat messages
-  const [messages, setMessages] = useState(() => {
+  // Load saved conversations and migrate the Day 9 single-chat format
+  const [chats, setChats] = useState(() => {
     try {
-      const savedMessages = localStorage.getItem(
-        "chronograph_messages"
-      );
+      const savedChats = localStorage.getItem("chronograph_chats");
 
-      return savedMessages ? JSON.parse(savedMessages) : [];
+      if (savedChats) {
+        const parsedChats = JSON.parse(savedChats);
+        return Array.isArray(parsedChats) ? parsedChats : [];
+      }
+
+      const oldMessages = localStorage.getItem("chronograph_messages");
+      const parsedMessages = oldMessages ? JSON.parse(oldMessages) : [];
+
+      if (Array.isArray(parsedMessages) && parsedMessages.length > 0) {
+        const firstQuestion = parsedMessages.find(
+          (message) => message.type === "user"
+        )?.text;
+
+        return [
+          {
+            id: `chat-${Date.now()}`,
+            title: firstQuestion?.slice(0, 40) || "Previous conversation",
+            messages: parsedMessages,
+            updatedAt: Date.now(),
+          },
+        ];
+      }
+
+      return [];
     } catch (error) {
-      console.error("Unable to load saved chat:", error);
+      console.error("Unable to load saved conversations:", error);
       return [];
     }
   });
+
+  // Remember the selected conversation
+  const [activeChatId, setActiveChatId] = useState(() => {
+    try {
+      return localStorage.getItem("chronograph_active_chat");
+    } catch (error) {
+      console.error("Unable to load active conversation:", error);
+      return null;
+    }
+  });
+
+  // Current conversation
+  const activeChat = chats.find((chat) => chat.id === activeChatId);
+  const messages = activeChat?.messages || [];
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -36,21 +71,30 @@ function App() {
   // Sidebar
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Save chat messages whenever they change
+  // Save all conversations automatically
   useEffect(() => {
     try {
-      if (messages.length === 0) {
-        localStorage.removeItem("chronograph_messages");
+      localStorage.setItem("chronograph_chats", JSON.stringify(chats));
+      localStorage.removeItem("chronograph_messages");
+    } catch (error) {
+      console.error("Unable to save conversations:", error);
+    }
+  }, [chats]);
+
+  // Keep the active conversation selection after refresh
+  useEffect(() => {
+    try {
+      if (activeChatId && chats.some((chat) => chat.id === activeChatId)) {
+        localStorage.setItem("chronograph_active_chat", activeChatId);
+      } else if (chats.length > 0) {
+        setActiveChatId(chats[0].id);
       } else {
-        localStorage.setItem(
-          "chronograph_messages",
-          JSON.stringify(messages)
-        );
+        localStorage.removeItem("chronograph_active_chat");
       }
     } catch (error) {
-      console.error("Unable to save chat messages:", error);
+      console.error("Unable to save active conversation:", error);
     }
-  }, [messages]);
+  }, [activeChatId, chats]);
 
   // Check backend connection
   useEffect(() => {
@@ -115,6 +159,33 @@ function App() {
     return parsedDate.toLocaleString();
   };
 
+  // Update messages for one conversation
+  const updateChatMessages = (chatId, update) => {
+    setChats((previousChats) =>
+      previousChats.map((chat) => {
+        if (chat.id !== chatId) {
+          return chat;
+        }
+
+        const nextMessages =
+          typeof update === "function" ? update(chat.messages) : update;
+
+        const firstQuestion = nextMessages.find(
+          (message) => message.type === "user"
+        )?.text;
+
+        return {
+          ...chat,
+          messages: nextMessages,
+          title: firstQuestion
+            ? firstQuestion.slice(0, 40)
+            : chat.title,
+          updatedAt: Date.now(),
+        };
+      })
+    );
+  };
+
   // Ask question
   const askQuestion = async (e) => {
     e.preventDefault();
@@ -122,12 +193,32 @@ function App() {
     if (!question.trim() || loading) return;
 
     const currentQuestion = question.trim();
+    let currentChatId = activeChat?.id;
+
+    // Create a conversation automatically if none is selected
+    if (!currentChatId) {
+      currentChatId = `chat-${Date.now()}-${Math.random()
+        .toString(36)
+        .slice(2, 8)}`;
+
+      setChats((previousChats) => [
+        {
+          id: currentChatId,
+          title: currentQuestion.slice(0, 40),
+          messages: [],
+          updatedAt: Date.now(),
+        },
+        ...previousChats,
+      ]);
+
+      setActiveChatId(currentChatId);
+    }
 
     setQuestion("");
     setError("");
     setLoading(true);
 
-    setMessages((previous) => [
+    updateChatMessages(currentChatId, (previous) => [
       ...previous,
       {
         type: "user",
@@ -153,14 +244,12 @@ function App() {
 
       const data = await response.json();
 
-      setMessages((previous) => [
+      updateChatMessages(currentChatId, (previous) => [
         ...previous,
         {
           type: "assistant",
           text: data.answer || "No answer received.",
-          sources: Array.isArray(data.sources)
-            ? data.sources
-            : [],
+          sources: Array.isArray(data.sources) ? data.sources : [],
         },
       ]);
 
@@ -178,24 +267,50 @@ function App() {
     }
   };
 
-  // Start new chat with confirmation
-  const clearChat = () => {
-    if (messages.length === 0) {
-      return;
-    }
+  // Start a separate conversation without deleting previous chats
+  const createNewChat = () => {
+    if (loading) return;
 
-    const confirmed = window.confirm(
-      "Are you sure you want to start a new chat? Your current conversation will be cleared."
-    );
+    const newChat = {
+      id: `chat-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      title: "New Chat",
+      messages: [],
+      updatedAt: Date.now(),
+    };
 
-    if (!confirmed) {
-      return;
-    }
-
-    setMessages([]);
+    setChats((previousChats) => [newChat, ...previousChats]);
+    setActiveChatId(newChat.id);
     setQuestion("");
     setError("");
     setSidebarOpen(false);
+  };
+
+  // Switch between saved conversations
+  const selectChat = (chatId) => {
+    if (loading) return;
+
+    setActiveChatId(chatId);
+    setQuestion("");
+    setError("");
+    setSidebarOpen(false);
+  };
+
+  // Delete one saved conversation
+  const deleteChat = (event, chatId) => {
+    event.stopPropagation();
+
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this conversation?"
+    );
+
+    if (!confirmed) return;
+
+    const remainingChats = chats.filter((chat) => chat.id !== chatId);
+    setChats(remainingChats);
+
+    if (activeChatId === chatId) {
+      setActiveChatId(remainingChats[0]?.id || null);
+    }
   };
 
   // Source icon
@@ -230,9 +345,50 @@ function App() {
       >
         <h2>◈ ChronoGraph</h2>
 
-        <button className="new-chat" onClick={clearChat}>
+        <button className="new-chat" onClick={createNewChat}>
           + New Chat
         </button>
+
+        <p className="side-heading">CHAT HISTORY</p>
+
+        <div className="chat-history-list">
+          {chats.length === 0 ? (
+            <p className="chat-history-empty">No saved conversations yet.</p>
+          ) : (
+            chats.map((chat) => (
+              <div
+                className={`chat-item saved-chat-item ${
+                  chat.id === activeChatId ? "active-chat" : ""
+                }`}
+                key={chat.id}
+                onClick={() => selectChat(chat.id)}
+                title={chat.title}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    selectChat(chat.id);
+                  }
+                }}
+              >
+                <span className="saved-chat-title">
+                  {chat.title || "New Chat"}
+                </span>
+                <button
+                  type="button"
+                  className="delete-chat"
+                  aria-label={`Delete ${chat.title || "conversation"}`}
+                  title="Delete conversation"
+                  onClick={(event) => deleteChat(event, chat.id)}
+                  disabled={loading}
+                >
+                  ×
+                </button>
+              </div>
+            ))
+          )}
+        </div>
 
         <p className="side-heading">WORKSPACE</p>
 
