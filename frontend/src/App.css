@@ -1219,3 +1219,75 @@ footer {
 .delete-chat:hover {
   color: #ef4444;
 }
+/* DAY 11 - CHAT SEARCH AND RENAME */
+
+.chat-search {
+  width: 100%;
+  padding: 10px 12px;
+  margin: 8px 0 12px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e5e7eb;
+  font-size: 13px;
+  outline: none;
+}
+
+.chat-search::placeholder {
+  color: #94a3b8;
+}
+
+.chat-search:focus {
+  border-color: #3b82f6;
+}
+
+.rename-chat {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 15px;
+  padding: 4px;
+}
+
+.rename-chat:hover {
+  color: #60a5fa;
+}
+
+.rename-chat-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+
+.rename-chat-input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid #3b82f6;
+  border-radius: 6px;
+  background: #111827;
+  color: #e5e7eb;
+  outline: none;
+}
+
+.rename-chat-action {
+  padding: 5px 8px;
+  border: none;
+  border-radius: 5px;
+  background: #263750;
+  color: #e5e7eb;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.rename-chat-action:hover {
+  background: #36547a;
+}
+
+.rename-chat-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
